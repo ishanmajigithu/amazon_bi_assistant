@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+    <link rel="stylesheet" href="style.css">
+<style>
+    div{
+        background-color: rgb(255, 85, 0);
+    }
+    .red{
+        background-color: #00d0ff;
+    }
+    id selector
+    #green{
+        background-color: green;
+    }
+    /*child selector*/
+    div > p{
+        background-color: rgb(26, 29, 37); background-color: rgb(236, 219, 39);
+    }
+    /*descendant selector*/
+    div p{
+        background-color: rgb(168, 75, 75);
+    }
+/* universal selector */
+
+    *{
+        margin:0;
+        padding: 0;
+    }
+    /*pseudo selector */
+a :visited{
+    color: rgb(17, 255, 0);
+}
+ :any-link {
+    color: rgb(0, 0, 255);
+    text-decoration: none;
+ }
+    
+    
+    
+    
+    a:active{
+        color: rgb(255, 0, 0);
+    }
+     div:hover{
+        background-color: rgb(66, 213, 36);
+     }
+     p:first-child{
+        background-color: rgb(183, 239, 13);
+     }
+</style>
+    
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title> css selectors</title>
+</head>
+<body>
+    <main class="one">
+        <p> i am first</p>
+        <p> i am second</p>
+    </main>
+    <div class="red">
+        i am a div
+        <article> </article>
+        <p>
+            I am a para inside div
+        </p>
+    </div>
+     <div id="green">
+        i am another div
+     </div>
+     <a href="https://www.google.com">go to GOOGLE</a>
+        
+</body>
+</html>
+<script src="script.js"></script>

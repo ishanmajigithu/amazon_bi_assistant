@@ -1,0 +1,195 @@
+/* Base and background */
+body, html {
+  margin: 0;
+  padding: 0;
+  font-family: 'Montserrat', sans-serif;
+  min-height: 100vh;
+}
+.hero-bg {
+  min-height: 100vh;
+  width: 100vw;
+  background: linear-gradient(120deg,#8f41e9 0%, #ff7d5a 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+.animated-gradient {
+  position: absolute;
+  width: 100vw;
+  height: 100vh;
+  background: radial-gradient(circle at 20% 50%, #ffd60055 0%, transparent 70%),
+              radial-gradient(circle at 80% 40%, #55ffe533 0%, transparent 60%),
+              radial-gradient(circle at 60% 90%, #ff008055 0%, transparent 70%);
+  background-blend-mode: lighten;
+  z-index: 0;
+  animation: fadegradient 10s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+@keyframes fadegradient {
+  0% { opacity: 0.75; }
+  100% { opacity: 0.5; }
+}
+/* Card */
+.currency-card {
+  position: relative;
+  z-index: 2;
+  width: 390px;
+  max-width: 98vw;
+  padding: 40px 32px 24px 32px;
+  border-radius: 27px;
+  box-shadow: 0 8px 48px 7px rgba(70,30,255,0.21);
+  background: rgba(255,255,255,0.20);
+  backdrop-filter: blur(23px);
+  border: 2.2px solid rgba(255,255,255,0.36);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 22px;
+  animation: pop 0.7s cubic-bezier(.36,1.39,.7,1.11);
+}
+@keyframes pop {
+  0% { transform: scale(0.93) translateY(22px); opacity: 0;}
+  80% { transform: scale(1.03);}
+  100% { transform: scale(1) translateY(0); opacity: 1;}
+}
+
+h1 {
+  color: #311b6b;
+  font-size: 2.1em;
+  font-weight: 900;
+  margin: 0;
+  letter-spacing: 1px;
+  display: flex; align-items: center;
+  gap: 10px;
+}
+form {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  align-items: stretch;
+}
+input[type="number"] {
+  padding: 15px 18px;
+  font-size: 1.14em;
+  border-radius: 10px;
+  border: 2px solid #a991ee;
+  outline: none;
+  margin-bottom: 6px;
+  transition: border .2s, box-shadow .2s;
+  background: rgba(136,156,255,0.06);
+  color: #33145a;
+  font-weight: 600;
+  letter-spacing: 1px;
+  box-shadow: 0 1px 3px #8f41e929;
+}
+input[type="number"]:focus {
+  border: 2.2px solid #ff7d5a;
+  background: #fffbe6eb;
+}
+.select-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+.custom-select {
+  background: #fff8;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  padding: 5px 10px;
+  box-shadow: 0 2px 12px #c8b7ff0c;
+  gap: 3px;
+  flex: 1;
+  border: 1.5px solid #b6a0fc;
+  transition: border .2s;
+}
+.custom-select:focus-within {
+  border: 2px solid #ffdd45;
+}
+.custom-select i {
+  color: #cf7de6;
+  font-size: 1.13em;
+  margin-right: 7px;
+}
+select {
+  flex: 1;
+  padding: 9px 5px;
+  font-size: 1em;
+  border: none;
+  background: transparent;
+  outline: none;
+  color: #311b6b;
+  font-weight: 600;
+  font-family: Montserrat,sans-serif;
+}
+
+.swap {
+  font-size: 1.6em;
+  color: #ff7f1f;
+  cursor: pointer;
+  background: #fffefb;
+  padding: 8px 12px;
+  border-radius: 50%;
+  box-shadow: 0 1px 8px #ffd60044;
+  border: 1.2px solid #ffd60077;
+  user-select: none;
+  transition: background .2s, box-shadow .21s, color .13s;
+  margin-top: -12px;
+}
+.swap:hover {
+  background: #ffd600;
+  color: #c43dcb;
+  box-shadow: 0 4px 18px #ffd60066, 0 1px 8px #ffd60022;
+}
+button {
+  padding: 13px 0;
+  font-size: 1.17em;
+  color: #f4f4f4;
+  font-weight: 800;
+  border: none;
+  border-radius: 8px;
+  background: linear-gradient(90deg,#ff7d5a 0,#ffd600 100%);
+  cursor: pointer;
+  letter-spacing: .5px;
+  box-shadow: 0 2px 13px #ff7d5a33, 0 1px 2px #ffd60022;
+  transition: background .18s,box-shadow .18s;
+}
+button:hover {
+  background: linear-gradient(90deg,#a56eff 0,#ff7d5a 100%);
+  color: #fffdf4;
+  box-shadow: 0 4px 22px #8f41e9a9;
+}
+
+#result {
+  margin: 22px 0 0 0;
+  color: #2f003b;
+  font-size: 1.2em;
+  font-weight: 700;
+  background: linear-gradient(90deg,#ffcc80 0,#d1c4e9 90%);
+  padding: 14px 6px;
+  border-radius: 9px;
+  min-height: 26px;
+  text-align: center;
+  box-shadow: 0 1px 8px #ffd60044;
+  letter-spacing: .03em;
+  border: 1.1px solid #fffbe6;
+}
+.footer-bar {
+  font-size: 0.98em;
+  margin-top: 8px;
+  color: #8725ce;
+  padding-bottom: 8px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+@media screen and (max-width: 600px) {
+  .currency-card {
+    width: 95vw;
+    padding: 18vw 2vw 6vw 2vw;
+  }
+}

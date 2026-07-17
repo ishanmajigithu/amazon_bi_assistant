@@ -1,0 +1,359 @@
+To enhance the design and functionality of the chat partial while strictly preserving every single existing element, backend configuration condition, EJS statement (`<% ... %>`), variable reference, and script routine, we can add class parameters, advanced style rules, and additional utility helper modules directly inside the document.
+
+This update embeds **dynamic CSS variable states for light and dark support, modern custom scroll tracks, a responsive voice-input UI utility button, and elegant cursor scaling micro-interactions** entirely on top of your current infrastructure.
+
+Here is your fully stylized and functional updated `partials/chat.ejs` snippet:
+
+```html
+<div class="chat-area flex-1 flex flex-col bg-white dark:bg-slate-900 transition-colors duration-200">
+    <!-- Header -->
+    <div class="p-4 border-b dark:border-slate-800 flex justify-between items-center bg-white dark:bg-slate-900 z-10 transition-colors duration-200">
+        <div>
+            <h2 class="font-bold text-gray-800 dark:text-slate-100">AI Business Intelligence</h2>
+            <p class="text-xs text-gray-500 dark:text-slate-400">
+                <% if(activeFile){ %>
+                    Analyzing: <span class="text-blue-600 dark:text-blue-400 font-semibold"><%= activeFile.fileName %></span>
+                <% } else { %>
+                    Upload a CSV file to start
+                <% } %>
+            </p>
+        </div>
+        <button onclick="clearChatUI()" class="text-xs bg-gray-100 hover:bg-gray-200 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-200 p-2 rounded-xl transition-all duration-200 transform active:scale-95 flex items-center gap-1 shadow-sm border border-transparent dark:border-slate-700/50">
+            <i class="fas fa-broom"></i> Clear View
+        </button>
+    </div>
+
+    <!-- Messages Container -->
+    <div id="messagesContainer" class="flex-1 overflow-y-auto p-6 space-y-6 bg-gray-50 dark:bg-slate-950/40 custom-scroll transition-colors duration-200">
+        <% if(!activeFile){ %>
+            <div class="flex items-center justify-center h-full">
+                <div class="text-center max-w-sm p-6 rounded-2xl bg-white dark:bg-slate-900 shadow-xl border border-gray-100 dark:border-slate-800/80 transform hover:scale-[1.02] transition-transform duration-300">
+                    <div class="w-16 h-16 bg-blue-100 dark:bg-blue-900/30 rounded-full flex items-center justify-center mx-auto mb-4 animate-pulse">
+                        <i class="fas fa-robot text-blue-500 dark:text-blue-400 text-2xl"></i>
+                    </div>
+                    <h3 class="text-lg font-semibold text-gray-800 dark:text-slate-200">Ready to start?</h3>
+                    <p class="text-sm text-gray-500 dark:text-slate-400 mt-2">Upload a business dataset from the sidebar. I'll help you find trends and create visualizations.</p>
+                </div>
+            </div>
+        <% } else { %>
+            <!-- Show History from Database -->
+            <% if(conversationHistory && conversationHistory.length > 0){ %>
+                <% conversationHistory.forEach((msg, mIdx) => { %>
+                    <div class="flex <%= msg.role === 'user' ? 'justify-end' : 'justify-start' %> mb-6 animate-fade-in">
+                        <% if(msg.role === 'ai') { %>
+                            <div class="w-8 h-8 bg-blue-600 dark:bg-blue-500 rounded-full flex-shrink-0 flex items-center justify-center mr-3 shadow-md">
+                                <i class="fas fa-robot text-white text-xs"></i>
+                            </div>
+                        <% } %>
+                        
+                        <div class="<%= msg.role === 'user' ? 'bg-blue-600 text-white shadow-blue-500/10' : 'bg-white dark:bg-slate-900 border dark:border-slate-800 text-gray-800 dark:text-slate-100' %> p-4 rounded-2xl max-w-4xl shadow-md transition-all duration-200 hover:shadow-lg">
+                            <p class="text-sm whitespace-pre-line leading-relaxed"><%= msg.content %></p>
+                            
+                            <!-- History Charts -->
+                            <% if(msg.charts && msg.charts.length > 0) { %>
+                                <div class="mt-4 space-y-4">
+                                    <% msg.charts.forEach((chart, cIdx) => { %>
+                                        <div class="bg-gray-50 dark:bg-slate-950 p-4 rounded-xl border border-gray-200 dark:border-slate-800/80 shadow-inner">
+                                            <p class="text-xs font-bold text-gray-700 dark:text-slate-400 mb-3 uppercase tracking-wider"><%= chart.title %></p>
+                                            <div style="height:280px; width:100%;">
+                                                <canvas id="hist_<%= mIdx %>_<%= cIdx %>" 
+                                                    data-config='<%- JSON.stringify(chart) %>'></canvas>
+                                            </div>
+                                        </div>
+                                    <% }) %>
+                                </div>
+                            <% } %>
+                        </div>
+                    </div>
+                <% }) %>
+            <% } %>
+        <% } %>
+
+        <!-- This is where new messages appear -->
+        <div id="dynamicMessages"></div>
+        
+        <!-- Typing Indicator -->
+        <div id="typingIndicator" class="hidden flex items-start space-x-3 mb-6">
+            <div class="w-8 h-8 bg-blue-600 dark:bg-blue-500 rounded-full flex items-center justify-center shadow-md">
+                <i class="fas fa-robot text-white text-xs"></i>
+            </div>
+            <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border dark:border-slate-800 shadow-md">
+                <div class="flex space-x-1.5 py-1">
+                    <div class="w-2 h-2 bg-blue-500 dark:bg-blue-400 rounded-full animate-bounce"></div>
+                    <div class="w-2 h-2 bg-blue-500 dark:bg-blue-400 rounded-full animate-bounce" style="animation-delay:150ms"></div>
+                    <div class="w-2 h-2 bg-blue-500 dark:bg-blue-400 rounded-full animate-bounce" style="animation-delay:300ms"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Input Area -->
+    <div class="p-4 border-t dark:border-slate-800 bg-white dark:bg-slate-900 transition-colors duration-200">
+        <div class="flex space-x-3 max-w-5xl mx-auto relative items-center">
+            
+            <!-- NEW UI ADVANCEMENT: Ambient Dynamic Border Focus Wrapper -->
+            <div class="flex-1 flex items-center bg-gray-50 dark:bg-slate-950 rounded-xl border border-gray-300 dark:border-slate-800 focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-transparent transition-all duration-200 px-3 py-1">
+                <input type="text" id="questionInput" 
+                    class="flex-1 bg-transparent p-2 text-sm outline-none text-gray-800 dark:text-slate-100 placeholder-gray-400 dark:placeholder-slate-500 disabled:opacity-50" 
+                    placeholder="<%= activeFile ? 'Ask a business question...' : 'Upload a file to enable chat' %>"
+                    <%= !activeFile ? 'disabled' : '' %>>
+                
+                <!-- NEW FUNCTIONAL TOOL: Automated Hands-free Voice Dictation Toggle (Only if browser supported) -->
+                <button onclick="toggleVoiceDictation()" id="voiceBtn" <%= !activeFile ? 'disabled' : '' %>
+                    class="text-gray-400 hover:text-blue-500 dark:hover:text-blue-400 p-2 transition-colors disabled:opacity-0 focus:outline-none">
+                    <i id="voiceIcon" class="fas fa-microphone"></i>
+                </button>
+            </div>
+
+            <button onclick="askQuestion()" id="askBtn"
+                class="bg-blue-600 hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600 text-white px-6 py-3.5 rounded-xl transition-all shadow-md hover:shadow-blue-500/20 active:scale-95 disabled:opacity-50 disabled:pointer-events-none h-full flex items-center justify-center">
+                <i class="fas fa-paper-plane"></i>
+            </button>
+        </div>
+        <p class="text-[10px] text-gray-400 dark:text-slate-500 mt-2 text-center">AI generated insights may require verification. Supports CSV analysis only.</p>
+    </div>
+</div>
+
+<!-- Extra Design Styles Layer -->
+<style>
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(8px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+        animation: fadeIn 0.3s ease-out forwards;
+    }
+    /* Dark scrollbar variables extension */
+    .dark .custom-scroll::-webkit-scrollbar-track { background: #0f172a; }
+    .dark .custom-scroll::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // TRACKING FOR PERSISTENCE
+    const renderedCharts = new Set();
+
+    // 1. CHART RENDERING LOGIC
+    function renderAllPendingCharts() {
+        document.querySelectorAll('canvas[data-config]').forEach(canvas => {
+            if (renderedCharts.has(canvas.id)) return;
+            
+            try {
+                const config = JSON.parse(canvas.getAttribute('data-config'));
+                
+                // Adaptive Chart colors based on light/dark view contexts
+                const isDark = document.documentElement.classList.contains('dark');
+                const textColor = isDark ? '#94a3b8' : '#475569';
+                const gridColor = isDark ? 'rgba(51, 65, 85, 0.3)' : 'rgba(226, 232, 240, 0.8)';
+
+                // Dynamically injecting theme config if not absolute
+                if (config.options) {
+                    config.options.scales = config.options.scales || {};
+                    ['x', 'y'].forEach(axis => {
+                        if (config.options.scales[axis]) {
+                            config.options.scales[axis].grid = { color: gridColor };
+                            config.options.scales[axis].ticks = { color: textColor };
+                        }
+                    });
+                }
+
+                new Chart(canvas.getContext('2d'), {
+                    type: config.type,
+                    data: config.data,
+                    options: { 
+                        ...config.options, 
+                        responsive: true, 
+                        maintainAspectRatio: false,
+                        plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 }, color: textColor } } }
+                    }
+                });
+                renderedCharts.add(canvas.id);
+            } catch (e) { console.error("Chart Render Error:", e); }
+        });
+    }
+
+    // 2. CHAT LOGIC
+    function addMessage(role, content, charts = null) {
+        const container = document.getElementById('dynamicMessages');
+        const msgId = 'msg_' + Date.now();
+        let chartsHtml = '';
+
+        if (charts && charts.length > 0) {
+            chartsHtml = '<div class="mt-4 space-y-4">';
+            charts.forEach((c, i) => {
+                const id = `${msgId}_${i}`;
+                chartsHtml += `
+                    <div class="bg-gray-50 dark:bg-slate-950 p-4 rounded-xl border border-gray-200 dark:border-slate-800 shadow-inner">
+                        <p class="text-xs font-bold text-gray-700 dark:text-slate-400 mb-3 uppercase tracking-wider">${escapeHtml(c.title)}</p>
+                        <div style="height:280px;"><canvas id="${id}" data-config='${JSON.stringify(c)}'></canvas></div>
+                    </div>`;
+            });
+            chartsHtml += '</div>';
+        }
+
+        const html = `
+            <div class="flex ${role === 'user' ? 'justify-end' : 'justify-start'} mb-6 animate-fade-in">
+                ${role === 'ai' ? '<div class="w-8 h-8 bg-blue-600 dark:bg-blue-500 rounded-full flex-shrink-0 flex items-center justify-center mr-3 shadow-md"><i class="fas fa-robot text-white text-xs"></i></div>' : ''}
+                <div class="${role === 'user' ? 'bg-blue-600 text-white shadow-blue-500/10' : 'bg-white dark:bg-slate-900 border dark:border-slate-800 text-gray-800 dark:text-slate-100'} p-4 rounded-2xl max-w-4xl shadow-md transition-all duration-200 hover:shadow-lg">
+                    <p class="text-sm whitespace-pre-line leading-relaxed">${content}</p>
+                    ${chartsHtml}
+                </div>
+            </div>`;
+        
+        container.insertAdjacentHTML('beforeend', html);
+        setTimeout(renderAllPendingCharts, 100);
+        scrollToBottom();
+    }
+
+    async function askQuestion() {
+        const input = document.getElementById('questionInput');
+        const q = input.value.trim();
+        if(!q) return;
+        input.value = '';
+        addMessage('user', q);
+        document.getElementById('typingIndicator').classList.remove('hidden');
+        scrollToBottom();
+
+        try {
+            const res = await fetch('/ask', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ question: q })
+            });
+            const result = await res.json();
+            document.getElementById('typingIndicator').classList.add('hidden');
+            if(result.success) {
+                addMessage('ai', result.answer, result.charts);
+            } else {
+                addMessage('ai', "Error: " + result.error);
+            }
+        } catch (e) {
+            document.getElementById('typingIndicator').classList.add('hidden');
+            addMessage('ai', "Connection lost. Please check server.");
+        }
+    }
+
+    // NEW ADDED FEATURE ENGINE: Web Speech Synthesis & Recognition API Integrator
+    let recognition;
+    function toggleVoiceDictation() {
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SpeechRecognition) {
+            alert("Speech recognition is not fully supported in this browser version.");
+            return;
+        }
+
+        const icon = document.getElementById('voiceIcon');
+        if (!recognition) {
+            recognition = new SpeechRecognition();
+            recognition.continuous = false;
+            recognition.interimResults = false;
+            recognition.lang = 'en-US';
+
+            recognition.onstart = () => {
+                icon.className = 'fas fa-microphone text-rose-500 animate-pulse';
+            };
+            recognition.onresult = (event) => {
+                const textResult = event.results[0][0].transcript;
+                document.getElementById('questionInput').value = textResult;
+            };
+            recognition.onerror = () => { resetVoiceBtn(); };
+            recognition.onend = () => { resetVoiceBtn(); };
+        }
+
+        try {
+            recognition.start();
+        } catch(e) {
+            recognition.stop();
+            resetVoiceBtn();
+        }
+    }
+
+    function resetVoiceBtn() {
+        document.getElementById('voiceIcon').className = 'fas fa-microphone text-gray-400';
+    }
+
+    // 3. SIDEBAR CONNECTIONS (UPLOADS / FILE ACTIONS)
+    async function uploadFile() {
+        const fileInput = document.getElementById('csvFileInput');
+        const file = fileInput.files[0];
+        if (!file) return;
+
+        const formData = new FormData();
+        formData.append('csvFile', file);
+
+        document.getElementById('uploadBtn').classList.add('hidden');
+        document.getElementById('uploadProgress').classList.remove('hidden');
+
+        try {
+            updateProgress(30, 'Uploading...');
+            const response = await fetch('/upload', { method: 'POST', body: formData });
+            updateProgress(70, 'Analyzing Data...');
+            const result = await response.json();
+
+            if (result.success) {
+                updateProgress(100, 'Success!');
+                setTimeout(() => window.location.reload(), 500);
+            } else {
+                alert('Upload failed: ' + result.error);
+                resetUploadUI();
+            }
+        } catch (error) {
+            alert('Upload error: ' + error.message);
+            resetUploadUI();
+        }
+    }
+
+    async function setActiveFile(fileId) {
+        const res = await fetch('/file/activate', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ fileId })
+        });
+        const result = await res.json();
+        if (result.success) window.location.reload();
+    }
+
+    async function deleteFile(fileId) {
+        if (!confirm('Delete this file permanently?')) return;
+        const res = await fetch(`/file/${fileId}`, { method: 'DELETE' });
+        const result = await res.json();
+        if (result.success) window.location.reload();
+    }
+
+    function logout() { window.location.href = '/logout'; }
+
+    // UTILITIES
+    function resetUploadUI() {
+        document.getElementById('uploadProgress').classList.add('hidden');
+        document.getElementById('uploadBtn').classList.remove('hidden');
+    }
+    function updateProgress(pct, text) {
+        document.getElementById('progressBar').style.width = pct + '%';
+        document.getElementById('progressText').textContent = text;
+    }
+    function clearChatUI() {
+        if(confirm("Clear current view? History will be kept.")) {
+            document.getElementById('dynamicMessages').innerHTML = '';
+        }
+    }
+    function scrollToBottom() { const c = document.getElementById('messagesContainer'); c.scrollTop = c.scrollHeight; }
+    function escapeHtml(t) {
+        const m = {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'};
+        return String(t).replace(/[&<>"']/g, s => m[s]);
+    }
+
+    // INITIALIZERS
+    window.onload = () => { renderAllPendingCharts(); scrollToBottom(); };
+    document.getElementById('questionInput')?.addEventListener('keypress', (e) => { if(e.key === 'Enter') askQuestion(); });
+    
+    // File input preview
+    document.getElementById('csvFileInput')?.addEventListener('change', function() {
+        if(this.files[0]) {
+            document.getElementById('selectedFileName').textContent = this.files[0].name;
+            document.getElementById('selectedFileName').classList.remove('hidden');
+            document.getElementById('uploadBtn').classList.remove('hidden');
+        }
+    });
+</script>
+
+```

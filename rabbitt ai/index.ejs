@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Business Intelligence Dashboard - Analyze Any CSV with AI</title>
+    <meta name="description" content="Instantly analyze business data with AI-powered insights. Ask natural language questions about your CSV files and get beautiful charts.">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Configure Tailwind with custom design system extensions -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f5f7ff',
+                            500: '#667eea',
+                            600: '#5a6fd6',
+                            700: '#4c51bf',
+                        }
+                    },
+                    boxShadow: {
+                        'neo': '0 10px 30px -10px rgba(102, 126, 234, 0.15)',
+                        'neo-hover': '0 20px 40px -15px rgba(102, 126, 234, 0.3)',
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .animate-fade-up {
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        .animate-slide-right {
+            animation: slideInRight 0.6s ease-out;
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .gradient-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .gradient-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 20px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .feature-card {
+            transition: all 0.3s ease;
+            border: 1px solid rgba(226, 232, 240, 1);
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.1);
+            border-color: rgba(102, 126, 234, 0.5);
+        }
+
+        /* NEW CUSTOM DESIGN STYLES AND HIGHER-LEVEL UTILITIES */
+        html {
+            scroll-behavior: smooth;
+        }
+
+        /* Dynamic Mesh Background Pattern */
+        .ambient-mesh {
+            background-color: #ffffff;
+            background-image: radial-gradient(at 0% 0%, rgba(102, 126, 234, 0.05) 0px, transparent 50%),
+                              radial-gradient(at 100% 100%, rgba(118, 75, 162, 0.05) 0px, transparent 50%);
+        }
+        .dark .ambient-mesh {
+            background-color: #0f172a;
+            background-image: radial-gradient(at 0% 0%, rgba(102, 126, 234, 0.1) 0px, transparent 50%),
+                              radial-gradient(at 100% 100%, rgba(118, 75, 162, 0.08) 0px, transparent 50%);
+        }
+
+        /* Glassmorphism for dynamic elements */
+        .glass-header {
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+        }
+
+        /* Micro-interactions for interactive components */
+        .faq-chevron {
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .rotate-180 {
+            transform: rotate(180deg);
+        }
+
+        .interactive-bar {
+            transition: height 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.1);
+        }
+        .interactive-bar:hover {
+            opacity: 0.9;
+            filter: brightness(1.1);
+        }
+    </style>
+</head>
+
+<body class="ambient-mesh text-slate-800 dark:text-slate-100 min-h-screen transition-colors duration-300 antialiased">
+
+    <!-- Navigation -->
+    <nav class="fixed w-full bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-gray-200 dark:border-slate-800 z-50 glass-header transition-colors duration-300">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+            <!-- Logo -->
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 gradient-btn rounded-lg flex items-center justify-center shadow-md">
+                    <i class="fas fa-chart-line text-white text-lg"></i>
+                </div>
+                <span class="text-2xl font-bold gradient-text">AI BI</span>
+            </div>
+
+            <!-- Links -->
+            <div class="hidden md:flex items-center space-x-8">
+                <a href="#features" class="text-gray-600 dark:text-slate-300 hover:text-gray-900 dark:hover:text-white font-medium transition text-sm">Features</a>
+                <a href="#how-it-works" class="text-gray-600 dark:text-slate-300 hover:text-gray-900 dark:hover:text-white font-medium transition text-sm">How It Works</a>
+                <a href="#faq" class="text-gray-600 dark:text-slate-300 hover:text-gray-900 dark:hover:text-white font-medium transition text-sm">FAQ</a>
+            </div>
+
+            <!-- Auth Buttons & Utility Control features -->
+            <div class="flex items-center space-x-4">
+                <!-- NEW FUNCTIONAL COMPONENT: Theme Toggle Interface Switcher -->
+                <button id="theme-switcher" class="w-9 h-9 flex items-center justify-center rounded-xl bg-gray-100 dark:bg-slate-800 text-gray-500 dark:text-slate-400 hover:text-gray-900 dark:hover:text-white transition-all focus:outline-none" aria-label="Toggle Interface Mode">
+                    <i id="theme-icon" class="fas fa-moon"></i>
+                </button>
+
+                <a href="/login" class="text-gray-600 dark:text-slate-300 hover:text-gray-900 dark:hover:text-white transition font-medium text-sm">
+                    Login
+                </a>
+                <a href="/register" class="gradient-btn text-white px-6 py-2 rounded-lg font-medium text-sm shadow-md">
+                    Sign Up Free
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="pt-36 pb-24 px-6 bg-gradient-to-b from-blue-50/50 to-transparent dark:from-slate-950/40 dark:to-transparent">
+        <div class="max-w-7xl mx-auto">
+            <div class="grid md:grid-cols-2 gap-12 items-center">
+
+                <!-- Left Content -->
+                <div class="animate-fade-up">
+                    <h1 class="text-5xl md:text-6xl font-bold text-gray-900 dark:text-white mb-6 leading-tight tracking-tight">
+                        Understand Your Data
+                        <span class="gradient-text block">With AI Insights</span>
+                    </h1>
+                    <p class="text-xl text-gray-600 dark:text-slate-300 mb-8 leading-relaxed">
+                        Upload any CSV file. Ask questions in plain English. Get instant visualizations and actionable insights powered by advanced AI.
+                    </p>
+
+                    <!-- CTA Buttons -->
+                    <div class="flex flex-col sm:flex-row gap-4">
+                        <a href="/register" class="gradient-btn text-white px-8 py-4 rounded-lg font-semibold text-center shadow-lg">
+                            <i class="fas fa-rocket mr-2"></i>Get Started Free
+                        </a>
+                        <a href="#demo" class="border-2 border-gray-300 dark:border-slate-700 text-gray-900 dark:text-white px-8 py-4 rounded-lg font-semibold hover:border-gray-400 dark:hover:border-slate-500 transition text-center backdrop-blur-sm">
+                            <i class="fas fa-play mr-2"></i>Watch Demo
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Right Image/Demo -->
+                <div class="animate-slide-right hidden md:block">
+                    <div class="relative">
+                        <!-- Mock Dashboard -->
+                        <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-2xl overflow-hidden border border-gray-200 dark:border-slate-700/80 transition-all duration-300 transform hover:scale-[1.01]">
+                            <!-- Header -->
+                            <div class="bg-gradient-to-r from-blue-500 to-purple-600 p-6 text-white">
+                                <h3 class="text-lg font-semibold mb-2">Sample Analysis</h3>
+                                <p class="text-blue-100 text-sm">Sales Data • 1,000 records</p>
+                            </div>
+
+                            <!-- Content -->
+                            <div class="p-6">
+                                <!-- Message -->
+                                <div class="mb-6">
+                                    <div class="flex justify-end mb-4">
+                                        <div class="bg-blue-500 text-white rounded-lg px-4 py-2 max-w-xs text-sm shadow-md">
+                                            What's my total revenue by region?
+                                        </div>
+                                    </div>
+                                    <div class="flex mb-4">
+                                        <div class="bg-gray-100 dark:bg-slate-700 rounded-lg px-4 py-2 max-w-xs text-sm text-gray-800 dark:text-slate-200 shadow-sm">
+                                            <p class="font-semibold mb-2">📊 Analysis Results</p>
+                                            <p class="text-xs text-gray-600 dark:text-slate-300">Your revenue shows North region leading with $2.4M...</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Mini Chart -->
+                                <div class="bg-gray-50 dark:bg-slate-900/60 rounded-lg p-4 border border-gray-100 dark:border-slate-800">
+                                    <div class="text-xs font-semibold text-gray-600 dark:text-slate-400 mb-3">Revenue by Region (Interactive View)</div>
+                                    <div id="demo-bars" class="flex items-end gap-3 h-32 pt-2">
+                                        <div class="flex-1 bg-blue-500 dark:bg-blue-600 rounded-t h-4/5 interactive-bar cursor-pointer relative group"><div class="absolute -top-6 left-1/2 -translate-x-1/2 bg-slate-800 text-white text-[10px] px-1.5 py-0.5 rounded opacity-0 group-hover:opacity-100 transition-opacity">$2.4M</div></div>
+                                        <div class="flex-1 bg-blue-400 dark:bg-blue-500 rounded-t h-3/5 interactive-bar cursor-pointer relative group"><div class="absolute -top-6 left-1/2 -translate-x-1/2 bg-slate-800 text-white text-[10px] px-1.5 py-0.5 rounded opacity-0 group-hover:opacity-100 transition-opacity">$1.8M</div></div>
+                                        <div class="flex-1 bg-blue-300 dark:bg-blue-400 rounded-t h-2/5 interactive-bar cursor-pointer relative group"><div class="absolute -top-6 left-1/2 -translate-x-1/2 bg-slate-800 text-white text-[10px] px-1.5 py-0.5 rounded opacity-0 group-hover:opacity-100 transition-opacity">$1.2M</div></div>
+                                        <div class="flex-1 bg-blue-200 dark:bg-blue-300 rounded-t h-1/5 interactive-bar cursor-pointer relative group"><div class="absolute -top-6 left-1/2 -translate-x-1/2 bg-slate-800 text-white text-[10px] px-1.5 py-0.5 rounded opacity-0 group-hover:opacity-100 transition-opacity">$0.6M</div></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Floating Badge -->
+                        <div class="absolute -bottom-4 -right-4 bg-white dark:bg-slate-800 rounded-2xl shadow-xl p-4 border border-gray-200 dark:border-slate-700 transition-all duration-300 hover:translate-y-[-2px]">
+                            <div class="flex items-center space-x-2">
+                                <div class="w-10 h-10 bg-green-100 dark:bg-green-900/30 rounded-full flex items-center justify-center">
+                                    <i class="fas fa-check text-green-600 dark:text-green-400"></i>
+                                </div>
+                                <div>
+                                    <p class="font-semibold text-sm text-gray-900 dark:text-white">Analysis Complete</p>
+                                    <p class="text-xs text-gray-500 dark:text-gray-400">In 2 seconds</p>
+                                clip: text;</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="py-24 px-6 bg-white dark:bg-slate-900/40 border-t border-b border-gray-100 dark:border-slate-800 transition-colors duration-300">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl md:text-5xl font-bold text-gray-900 dark:text-white mb-4 tracking-tight">
+                    Powerful Features
+                </h2>
+                <p class="text-xl text-gray-600 dark:text-slate-400 max-w-2xl mx-auto">
+                    Everything you need to understand your business data in minutes, not hours.
+                </p>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-8">
+
+                <!-- Feature 1 -->
+                <div class="feature-card bg-gray-50 dark:bg-slate-800/70 shadow-neo rounded-xl p-8 dark:border-slate-700/60">
+                    <div class="w-14 h-14 bg-blue-100 dark:bg-blue-900/30 rounded-lg flex items-center justify-center mb-4">
+                        <i class="fas fa-file-csv text-blue-600 dark:text-blue-400 text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-3">
+                        Universal CSV Support
+                    </h3>
+                    <p class="text-gray-600 dark:text-slate-300">
+                        Upload any CSV file - sales data, HR records, financial statements. No templates required.
+                    </p>
+                </div>
+
+                <!-- Feature 2 -->
+                <div class="feature-card bg-gray-50 dark:bg-slate-800/70 shadow-neo rounded-xl p-8 dark:border-slate-700/60">
+                    <div class="w-14 h-14 bg-purple-100 dark:bg-purple-900/30 rounded-lg flex items-center justify-center mb-4">
+                        <i class="fas fa-brain text-purple-600 dark:text-purple-400 text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-3">
+                        AI-Powered Analysis
+                    </h3>
+                    <p class="text-gray-600 dark:text-slate-300">
+                        Advanced AI automatically detects your data domain and generates relevant insights.
+                    </p>
+                </div>
+
+                <!-- Feature 3 -->
+                <div class="feature-card bg-gray-50 dark:bg-slate-800/70 shadow-neo rounded-xl p-8 dark:border-slate-700/60">
+                    <div class="w-14 h-14 bg-green-100 dark:bg-green-900/30 rounded-lg flex items-center justify-center mb-4">
+                        <i class="fas fa-comments text-green-600 dark:text-green-400 text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-3">
+                        Natural Language Queries
+                    </h3>
+                    <p class="text-gray-600 dark:text-slate-300">
+                        Ask questions in plain English. No SQL or technical knowledge required.
+                    </p>
+                </div>
+
+                <!-- Feature 4 -->
+                <div class="feature-card bg-gray-50 dark:bg-slate-800/70 shadow-neo rounded-xl p-8 dark:border-slate-700/60">
+                    <div class="w-14 h-14 bg-red-100 dark:bg-red-900/30 rounded-lg flex items-center justify-center mb-4">
+                        <i class="fas fa-chart-pie text-red-600 dark:text-red-400 text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-3">
+                        Dynamic Visualizations
+                    </h3>
+                    <p class="text-gray-600 dark:text-slate-300">
+                        Beautiful, interactive charts that adapt to your data automatically.
+                    </p>
+                </div>
+
+                <!-- Feature 5 -->
+                <div class="feature-card bg-gray-50 dark:bg-slate-800/70 shadow-neo rounded-xl p-8 dark:border-slate-700/60">
+                    <div class="w-14 h-14 bg-yellow-100 dark:bg-yellow-900/30 rounded-lg flex items-center justify-center mb-4">
+                        <i class="fas fa-history text-yellow-600 dark:text-yellow-400 text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-3">
+                        Full History & Export
+                    </h3>
+                    <p class="text-gray-600 dark:text-slate-300">
+                        Access all previous analyses and export results in multiple formats.
+                    </p>
+                </div>
+
+                <!-- Feature 6 -->
+                <div class="feature-card bg-gray-50 dark:bg-slate-800/70 shadow-neo rounded-xl p-8 dark:border-slate-700/60">
+                    <div class="w-14 h-14 bg-indigo-100 dark:bg-indigo-900/30 rounded-lg flex items-center justify-center mb-4">
+                        <i class="fas fa-shield-alt text-indigo-600 dark:text-indigo-400 text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-3">
+                        Enterprise Security
+                    </h3>
+                    <p class="text-gray-600 dark:text-slate-300">
+                        End-to-end encryption, cloud storage, and complete data privacy.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works -->
+    <section id="how-it-works" class="py-24 px-6 bg-gray-50/50 dark:bg-slate-950/40 transition-colors duration-300">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl md:text-5xl font-bold text-gray-900 dark:text-white mb-4 tracking-tight">
+                    How It Works
+                </h2>
+                <p class="text-xl text-gray-600 dark:text-slate-400">
+                    Three simple steps to data insights
+                </p>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-8">
+
+                <!-- Step 1 -->
+                <div class="relative group">
+                    <div class="bg-white dark:bg-slate-800 rounded-xl p-8 border-2 border-gray-200 dark:border-slate-700/80 h-full shadow-neo hover:border-brand-500/40 dark:hover:border-brand-500/40 transition-all">
+                        <div class="w-16 h-16 gradient-btn rounded-lg flex items-center justify-center text-white text-3xl font-bold mb-4 shadow-md">
+                            1
+                        </div>
+                        <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-3">Upload CSV</h3>
+                        <p class="text-gray-600 dark:text-slate-300 mb-4 text-sm">
+                            Select any CSV file from your computer. Our AI automatically analyzes the structure.
+                        </p>
+                        <div class="bg-blue-50 dark:bg-slate-900/60 rounded-lg p-4 text-sm text-gray-600 dark:text-slate-400 border border-blue-100/30">
+                            ✓ Supports any CSV format
+                            <br/>✓ Auto-detects data type
+                            <br/>✓ No file size limits*
+                        </div>
+                    </div>
+                    <div class="hidden md:block absolute top-1/2 -right-4 w-8 h-8 bg-white dark:bg-slate-800 border-2 border-gray-200 dark:border-slate-700 rounded-full transform -translate-y-1/2 z-10">
+                        <div class="w-full h-full flex items-center justify-center text-gray-400 text-xs"><i class="fas fa-chevron-right"></i></div>
+                    </div>
+                </div>
+
+                <!-- Step 2 -->
+                <div class="relative group">
+                    <div class="bg-white dark:bg-slate-800 rounded-xl p-8 border-2 border-gray-200 dark:border-slate-700/80 h-full shadow-neo hover:border-brand-500/40 dark:hover:border-brand-500/40 transition-all">
+                        <div class="w-16 h-16 gradient-btn rounded-lg flex items-center justify-center text-white text-3xl font-bold mb-4 shadow-md">
+                            2
+                        </div>
+                        <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-3">Ask Questions</h3>
+                        <p class="text-gray-600 dark:text-slate-300 mb-4 text-sm">
+                            Type natural language questions about your data. AI understands your intent.
+                        </p>
+                        <div class="bg-purple-50 dark:bg-slate-900/60 rounded-lg p-4 text-sm text-gray-600 dark:text-slate-400 border border-purple-100/30">
+                            ✓ "Show revenue by region"
+                            <br/>✓ "Top performing products?"
+                            <br/>✓ "Year-over-year growth?"
+                        </div>
+                    </div>
+                    <div class="hidden md:block absolute top-1/2 -right-4 w-8 h-8 bg-white dark:bg-slate-800 border-2 border-gray-200 dark:border-slate-700 rounded-full transform -translate-y-1/2 z-10">
+                        <div class="w-full h-full flex items-center justify-center text-gray-400 text-xs"><i class="fas fa-chevron-right"></i></div>
+                    </div>
+                </div>
+
+                <!-- Step 3 -->
+                <div class="group">
+                    <div class="bg-white dark:bg-slate-800 rounded-xl p-8 border-2 border-gray-200 dark:border-slate-700/80 h-full shadow-neo hover:border-brand-500/40 dark:hover:border-brand-500/40 transition-all">
+                        <div class="w-16 h-16 gradient-btn rounded-lg flex items-center justify-center text-white text-3xl font-bold mb-4 shadow-md">
+                            3
+                        </div>
+                        <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-3">Get Insights</h3>
+                        <p class="text-gray-600 dark:text-slate-300 mb-4 text-sm">
+                            Receive instant analysis with beautiful visualizations and actionable insights.
+                        </p>
+                        <div class="bg-green-50 dark:bg-slate-900/60 rounded-lg p-4 text-sm text-gray-600 dark:text-slate-400 border border-green-100/30">
+                            ✓ Auto-generated charts
+                            <br/>✓ Key metrics highlighted
+                            <br/>✓ Export ready
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section id="faq" class="py-24 px-6 bg-white dark:bg-slate-900/20 transition-colors duration-300">
+        <div class="max-w-4xl mx-auto">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl md:text-5xl font-bold text-gray-900 dark:text-white mb-4 tracking-tight">
+                    Frequently Asked Questions
+                </h2>
+            </div>
+
+            <div class="space-y-4">
+
+                <!-- FAQ 1 -->
+                <div class="bg-gray-50 dark:bg-slate-800/80 rounded-xl border border-gray-200 dark:border-slate-700 p-6 cursor-pointer hover:shadow-md dark:hover:bg-slate-800 transition duration-200 group">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white group-hover:text-brand-500 dark:group-hover:text-brand-500 transition-colors">
+                            What file formats are supported?
+                        </h3>
+                        <i class="fas fa-chevron-down text-gray-400 faq-chevron"></i>
+                    </div>
+                    <p class="text-gray-600 dark:text-slate-300 mt-3 text-sm leading-relaxed hidden">
+                        We support CSV files of any size. The AI can understand and analyze any CSV structure - no need for specific column names or formats.
+                    </p>
+                </div>
+
+                <!-- FAQ 2 -->
+                <div class="bg-gray-50 dark:bg-slate-800/80 rounded-xl border border-gray-200 dark:border-slate-700 p-6 cursor-pointer hover:shadow-md dark:hover:bg-slate-800 transition duration-200 group">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white group-hover:text-brand-500 dark:group-hover:text-brand-500 transition-colors">
+                            Is my data secure?
+                        </h3>
+                        <i class="fas fa-chevron-down text-gray-400 faq-chevron"></i>
+                    </div>
+                    <p class="text-gray-600 dark:text-slate-300 mt-3 text-sm leading-relaxed hidden">
+                        Yes. All data is encrypted in transit and at rest. We store files securely with automatic backups. Your data is never shared or used for training.
+                    </p>
+                </div>
+
+                <!-- FAQ 3 -->
+                <div class="bg-gray-50 dark:bg-slate-800/80 rounded-xl border border-gray-200 dark:border-slate-700 p-6 cursor-pointer hover:shadow-md dark:hover:bg-slate-800 transition duration-200 group">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white group-hover:text-brand-500 dark:group-hover:text-brand-500 transition-colors">
+                            What kind of questions can I ask?
+                        </h3>
+                        <i class="fas fa-chevron-down text-gray-400 faq-chevron"></i>
+                    </div>
+                    <p class="text-gray-600 dark:text-slate-300 mt-3 text-sm leading-relaxed hidden">
+                        You can ask any question about your data - summaries, trends, comparisons, predictions, insights, and more. The AI understands context and business terminology.
+                    </p>
+                </div>
+
+                <!-- FAQ 4 -->
+                <div class="bg-gray-50 dark:bg-slate-800/80 rounded-xl border border-gray-200 dark:border-slate-700 p-6 cursor-pointer hover:shadow-md dark:hover:bg-slate-800 transition duration-200 group">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white group-hover:text-brand-500 dark:group-hover:text-brand-500 transition-colors">
+                            Can I export my analysis?
+                        </h3>
+                        <i class="fas fa-chevron-down text-gray-400 faq-chevron"></i>
+                    </div>
+                    <p class="text-gray-600 dark:text-slate-300 mt-3 text-sm leading-relaxed hidden">
+                        Yes. You can export charts as PNG/PDF, create reports, or download raw data. All exports are available in your dashboard history.
+                    </p>
+                </div>
+
+                <!-- FAQ 5 -->
+                <div class="bg-gray-50 dark:bg-slate-800/80 rounded-xl border border-gray-200 dark:border-slate-700 p-6 cursor-pointer hover:shadow-md dark:hover:bg-slate-800 transition duration-200 group">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white group-hover:text-brand-500 dark:group-hover:text-brand-500 transition-colors">
+                            Do I need to know SQL or programming?
+                        </h3>
+                        <i class="fas fa-chevron-down text-gray-400 faq-chevron"></i>
+                    </div>
+                    <p class="text-gray-600 dark:text-slate-300 mt-3 text-sm leading-relaxed hidden">
+                        No! The entire interface is designed for non-technical users. Just upload your file and ask questions in plain English.
+                    </p>
+                </div>
+
+                <!-- FAQ 6 -->
+                <div class="bg-gray-50 dark:bg-slate-800/80 rounded-xl border border-gray-200 dark:border-slate-700 p-6 cursor-pointer hover:shadow-md dark:hover:bg-slate-800 transition duration-200 group">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white group-hover:text-brand-500 dark:group-hover:text-brand-500 transition-colors">
+                            How much does it cost?
+                        </h3>
+                        <i class="fas fa-chevron-down text-gray-400 faq-chevron"></i>
+                    </div>
+                    <p class="text-gray-600 dark:text-slate-300 mt-3 text-sm leading-relaxed hidden">
+                        We offer a free tier to get started. As you scale, flexible subscription plans are available. Contact us for custom enterprise pricing.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="py-24 px-6 bg-gradient-to-r from-blue-600 to-purple-600 text-white shadow-xl relative overflow-hidden">
+        <div class="absolute inset-0 opacity-10 bg-[radial-gradient(#fff_1px,transparent_1px)] [background-size:16px_16px]"></div>
+        <div class="max-w-4xl mx-auto text-center relative z-10">
+            <h2 class="text-4xl md:text-5xl font-bold mb-6 tracking-tight">
+                Ready to understand your data?
+            </h2>
+            <p class="text-xl text-blue-100 mb-8 max-w-xl mx-auto">
+                Join teams using AI BI to make smarter business decisions instantly.
+            </p>
+            <a href="/register" class="inline-block bg-white text-gray-900 px-10 py-4 rounded-lg font-semibold hover:bg-gray-100 transition transform hover:scale-105 shadow-xl">
+                <i class="fas fa-rocket mr-2"></i>Start Free Today
+            </a>
+            <p class="text-blue-100 text-sm mt-4">
+                ✓ No credit card required • ✓ Takes 30 seconds to sign up
+            </p>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-gray-400 py-16 px-6 border-t border-gray-800 transition-colors duration-300">
+        <div class="max-w-7xl mx-auto">
+            <div class="grid md:grid-cols-4 gap-8 mb-12">
+                <div>
+                    <div class="flex items-center space-x-2 mb-4">
+                        <div class="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-chart-line text-white"></i>
+                        </div>
+                        <span class="text-white font-bold text-lg">AI BI</span>
+                    </div>
+                    <p class="text-sm leading-relaxed">
+                        AI-powered business intelligence for everyone.
+                    </p>
+                </div>
+                <div>
+                    <h4 class="text-white font-semibold mb-4 text-sm tracking-wider uppercase">Product</h4>
+                    <ul class="space-y-2.5 text-sm">
+                        <li><a href="#features" class="hover:text-white transition">Features</a></li>
+                        <li><a href="#how-it-works" class="hover:text-white transition">How It Works</a></li>
+                        <li><a href="#" class="hover:text-white transition">Documentation</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-white font-semibold mb-4 text-sm tracking-wider uppercase">Company</h4>
+                    <ul class="space-y-2.5 text-sm">
+                        <li><a href="#" class="hover:text-white transition">About</a></li>
+                        <li><a href="#" class="hover:text-white transition">Blog</a></li>
+                        <li><a href="#" class="hover:text-white transition">Careers</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-white font-semibold mb-4 text-sm tracking-wider uppercase">Legal</h4>
+                    <ul class="space-y-2.5 text-sm">
+                        <li><a href="#" class="hover:text-white transition">Privacy</a></li>
+                        <li><a href="#" class="hover:text-white transition">Terms</a></li>
+                        <li><a href="#" class="hover:text-white transition">Contact</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="border-t border-gray-800 pt-8 flex flex-col md:flex-row justify-between items-center">
+                <p class="text-sm">
+                    &copy; 2024 AI Business Intelligence. All rights reserved.
+                </p>
+                <div class="flex items-center space-x-6 mt-4 md:mt-0">
+                    <a href="#" class="hover:text-white text-lg transition">
+                        <i class="fab fa-twitter"></i>
+                    </a>
+                    <a href="#" class="hover:text-white text-lg transition">
+                        <i class="fab fa-linkedin"></i>
+                    </a>
+                    <a href="#" class="hover:text-white text-lg transition">
+                        <i class="fab fa-github"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- NEW ACCESSIBILITY HUD LAYER: Floating Top-to-Scroll Anchor Feature -->
+    <button id="scroll-top-anchor" class="fixed bottom-6 right-6 w-11 h-11 bg-slate-900 dark:bg-white text-white dark:text-slate-900 rounded-full flex items-center justify-center opacity-0 pointer-events-none transition-all duration-300 z-50 shadow-xl hover:translate-y-[-2px]">
+        <i class="fas fa-arrow-up"></i>
+    </button>
+
+    <!-- FAQ Interactivity & New Script Features System Engines -->
+    <script>
+        // Preserved intact + animated smoothly with class handles
+        document.querySelectorAll('#faq .bg-gray-50').forEach(item => {
+            item.addEventListener('click', function() {
+                const answer = this.querySelector('p');
+                answer.classList.toggle('hidden');
+                
+                const icon = this.querySelector('.faq-chevron') || this.querySelector('i');
+                if(icon) icon.classList.toggle('rotate-180');
+            });
+        });
+
+        // NEW FEATURE FUNCTION: Dark / Light Theme Switching System Controller
+        const themeBtn = document.getElementById('theme-switcher');
+        const themeIcon = document.getElementById('theme-icon');
+
+        if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+            themeIcon.className = 'fas fa-sun';
+        } else {
+            document.documentElement.classList.remove('dark');
+            themeIcon.className = 'fas fa-moon';
+        }
+
+        themeBtn.addEventListener('click', () => {
+            if (document.documentElement.classList.contains('dark')) {
+                document.documentElement.classList.remove('dark');
+                localStorage.theme = 'light';
+                themeIcon.className = 'fas fa-moon';
+            } else {
+                document.documentElement.classList.add('dark');
+                localStorage.theme = 'dark';
+                themeIcon.className = 'fas fa-sun';
+            }
+        });
+
+        // NEW FEATURE FUNCTION: Floating Back to Top Button Auto-trigger Action
+        const scrollTopAnchor = document.getElementById('scroll-top-anchor');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 400) {
+                scrollTopAnchor.classList.remove('opacity-0', 'pointer-events-none');
+                scrollTopAnchor.classList.add('opacity-100', 'pointer-events-auto');
+            } else {
+                scrollTopAnchor.classList.add('opacity-0', 'pointer-events-none');
+                scrollTopAnchor.classList.remove('opacity-100', 'pointer-events-auto');
+            }
+        });
+        scrollTopAnchor.addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+    </script>
+
+</body>
+
+</html>

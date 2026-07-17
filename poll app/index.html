@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Modern Polling App</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link href="https://fonts.googleapis.com/css?family=Montserrat:600,400&display=swap" rel="stylesheet">
+</head>
+<body>
+  <button id="toggle-theme" class="theme-btn" title="Toggle Dark/Light Mode">🌗</button>
+  <div class="poll-container">
+    <h2 id="poll-question">What's your favorite frontend framework?</h2>
+    <form id="poll-form">
+      <div class="option">
+        <input type="radio" name="option" value="React" id="opt1"/>
+        <label for="opt1">React</label>
+      </div>
+      <div class="option">
+        <input type="radio" name="option" value="Vue" id="opt2"/>
+        <label for="opt2">Vue</label>
+      </div>
+      <div class="option">
+        <input type="radio" name="option" value="Angular" id="opt3"/>
+        <label for="opt3">Angular</label>
+      </div>
+      <button type="submit" class="vote-btn">Vote</button>
+      <button type="button" id="reset-vote" class="reset-btn">Reset</button>
+    </form>
+    <div id="poll-results" class="results"></div>
+  </div>
+  <!-- Modal for voting confirmation -->
+  <div id="vote-modal" class="modal">
+    <div class="modal-content">
+      <p>Are you sure you want to vote for <span id="chosen-option"></span>?</p>
+      <button id="confirm-vote" class="modal-confirm">Confirm</button>
+      <button id="cancel-vote" class="modal-cancel">Cancel</button>
+    </div>
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>
+
+

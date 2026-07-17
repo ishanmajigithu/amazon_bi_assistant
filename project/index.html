@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Ishan Virtual Keyboard Pro</title>
+<style>
+body { 
+  font-family: 'Montserrat',sans-serif; background:linear-gradient(135deg,#6dd5ed,#ffd600 56%,#ff7d5a 100%); 
+  min-height:100vh; margin:0; display:flex;justify-content:center;align-items:center;
+}
+.container {
+  max-width: 740px; background: #fffbe8e6; padding: 38px 28px 25px 28px; border-radius: 25px; 
+  box-shadow: 0 4px 28px #06093322, 0 1px 12px #ffd60026;
+}
+.header { 
+  font-size: 2.1em; font-weight: 900; text-align: center; 
+  margin-bottom: 29px; letter-spacing: 1.5px; 
+  color: #fff; 
+  background: linear-gradient(90deg, #ff7d5a, #ffd600, #6dd5ed); 
+  -webkit-background-clip: text; background-clip: text; 
+  -webkit-text-fill-color: transparent; 
+  text-fill-color: transparent; 
+  text-shadow: 0 2px 12px #ffd60033, 0 1px 7px #6dd5ed55;
+}
+.input-row input {
+  width: 100%; font-size: 1.34em; padding: 15px 13px; border-radius: 7px; border: 2.5px solid #7ad8c4; outline: none;
+  margin-bottom: 19px; box-sizing: border-box; box-shadow:0 2px 6px #3bf5d7a2;text-align:left;
+}
+.keyboard { display: flex; flex-direction: column; gap: 11px; align-items: center; }
+.kb-row { display: flex; gap: 7px; }
+.kb-btn {
+  min-width:42px; padding: 15px 0; font-size: 1.13em; font-weight:600;
+  border:none; border-radius:8px; margin-right:2px;
+  background: linear-gradient(135deg,#8f41e9 20%, #ffd600 62%, #ff7d5a 100%);
+  color: #222; box-shadow: 0 2px 12px #ffd60044,0 0px 2px #6f86d6;
+  cursor: pointer; transition: transform .06s, box-shadow .12s, background .19s;
+  position: relative;
+}
+.kb-btn:hover, .kb-btn.active {
+  background: linear-gradient(100deg,#ffd600 15%, #8f41e9 80%);
+  color: #fff;
+  transform: translateY(-3px) scale(1.07);
+  box-shadow: 0 6px 27px #6dd5ed76,0 2px 12px #ffd6004f;
+  z-index: 2;
+}
+.kb-btn.wide { min-width:84px; }
+.kb-btn.space { min-width:260px; background:linear-gradient(90deg,#a3f7bf 25%,#ffd600 70%); }
+.kb-btn.math { background: linear-gradient(90deg,#ffe6b0,#ed6ea0); color:#333;}
+.kb-btn.math:hover {background:linear-gradient(90deg,#ed6ea0,#ffe6b0);}
+.kb-btn.special { background: #e4e0ea;}
+.kb-btn.caps, .kb-btn.shift { background: linear-gradient(90deg,#3bf5d7,#6dd5ed);}
+.kb-btn.caps.active, .kb-btn.shift.active {background: linear-gradient(90deg,#ffd600,#ff7d5a);}
+.kb-btn.enter { background: linear-gradient(90deg,#b9e2b9,#2cb67d);}
+.kb-btn.enter:hover { background:linear-gradient(90deg,#8f41e9,#ffd600);}
+.kb-btn.del { background: #ffe4e9;}
+.kb-btn.del:hover { background: #ff7d5a; color:#fff;}
+.kb-btn.tab, .kb-btn.arrow { background: linear-gradient(90deg,#ffe6b0,#8f41e9);}
+.kb-btn.clear { background:#b8bdf3; color:#a32434; }
+.kb-btn.clear:hover { background:#ed6ea0; color:#fff; }
+kbd { font-size: 0.98em; }
+
+@media screen and (max-width:980px){
+  .container {max-width:99vw;}
+  .input-row input{font-size:1em;}
+  .kb-btn.space{min-width:130px;}
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    Ishan Virtual Keyboard Pro
+  </div>
+  <div class="input-row">
+    <input type="text" id="vk-input" placeholder="Type here or tap keys…" readonly />
+  </div>
+  <div class="keyboard" id="keyboard">
+    <!-- rows dynamically inserted -->
+  </div>
+</div>
+<script>
+// Keyboard layout config (QWERTY + math ops + nav keys)
+const layout = [
+  [
+    {label: 'Tab', key: '\t', class:'tab'},
+    {label: 'Q', key:'q'}, {label:'W', key:'w'}, {label:'E', key:'e'}, {label:'R', key:'r'}, 
+    {label:'T', key:'t'}, {label:'Y', key:'y'}, {label:'U', key:'u'}, {label:'I', key:'i'}, {label:'O', key:'o'}, {label:'P', key:'p'},
+    {label: '[', key:'['}, {label: ']', key:']'}
+  ],
+  [
+    {label: 'Caps', key:'caps', class:'caps'},
+    {label: 'A', key:'a'}, {label:'S', key:'s'}, {label:'D', key:'d'}, {label:'F', key:'f'},
+    {label:'G', key:'g'}, {label:'H', key:'h'}, {label:'J', key:'j'}, {label:'K', key:'k'}, {label:'L', key:'l'},
+    {label: ';', key:';'}, {label: '\'', key:'\''}, {label: 'Enter', key:'enter', class:'enter wide'}
+  ],
+  [
+    {label: 'Shift', key:'shift', class:'shift wide'},
+    {label:'Z', key:'z'}, {label:'X', key:'x'}, {label:'C', key:'c'}, {label:'V', key:'v'}, {label:'B', key:'b'},
+    {label:'N', key:'n'}, {label:'M', key:'m'}, {label:',', key:','}, {label:'.', key:'.'}, {label:'/', key:'/'},
+    {label:'&#8592;', key:'←', class:'arrow'}, {label:'&#8594;', key:'→', class:'arrow'},
+    {label:'Del', key:'backspace', class:'del wide'}
+  ],
+  [
+    {label:'1',key:'1'}, {label:'2',key:'2'}, {label:'3',key:'3'}, {label:'4',key:'4'}, {label:'5',key:'5'},
+    {label:'6',key:'6'}, {label:'7',key:'7'}, {label:'8',key:'8'}, {label:'9',key:'9'}, {label:'0',key:'0'},
+    {label:'-',key:'-',class:'math'}, {label:'+',key:'+',class:'math'}, {label:'*',key:'*',class:'math'},
+    {label:'/',key:'/',class:'math'}, {label:'=',key:'=',class:'math'}, {label:'.',key:'.'}
+  ],
+  [
+    {label:'(',key:'(',class:'math bracket'}, {label:')',key:')',class:'math bracket'}, {label:'%',key:'%',class:'math percent'},
+    {label:'Clear', key:'clear', class:'clear wide'}, 
+    {label:'Space', key:' ', class:'space wide'}
+  ]
+];
+
+const input = document.getElementById('vk-input');
+const kb = document.getElementById('keyboard');
+let caps = false, shift = false;
+
+function renderKeyboard() {
+  kb.innerHTML = '';
+  layout.forEach(row=>{
+    const rowDiv = document.createElement('div');
+    rowDiv.className = 'kb-row';
+    row.forEach(cfg=>{
+      const btn = document.createElement('button');
+      btn.className = 'kb-btn' + (cfg.class ? ' '+cfg.class: '');
+      btn.innerHTML = cfg.label;
+      btn.setAttribute('data-key', cfg.key);
+      // Shift/Caps logic
+      if (caps && /^[a-z]$/.test(cfg.key)) btn.innerHTML = cfg.label.toUpperCase();
+      if (!caps && /^[a-z]$/.test(cfg.key)) btn.innerHTML = cfg.label.toLowerCase();
+      // Active highlight
+      if (cfg.key==='shift' && shift) btn.classList.add('active');
+      if (cfg.key==='caps' && caps) btn.classList.add('active');
+      btn.onclick = ()=>handleKeyPress(cfg.key, btn);
+      rowDiv.appendChild(btn);
+    });
+    kb.appendChild(rowDiv);
+  });
+}
+
+function handleKeyPress(key, btn) {
+  if (key==='caps') {
+    caps = !caps; shift = false; renderKeyboard(); return;
+  }
+  if (key==='shift') {
+    shift = !shift; renderKeyboard(); return;
+  }
+  if (key==='backspace') {
+    input.value = input.value.slice(0,-1); return;
+  }
+  if (key==='clear') {
+    input.value = ''; return;
+  }
+  if (key==='enter') {
+    input.value += '\n'; return;
+  }
+  if (key==='\t') {
+    input.value += '\t'; return;
+  }
+  if (key==='←') {
+    input.selectionStart = Math.max(0, input.selectionStart-1);
+    input.selectionEnd = input.selectionStart;
+    return;
+  }
+  if (key==='→') {
+    input.selectionStart = Math.min(input.value.length, input.selectionStart+1);
+    input.selectionEnd = input.selectionStart;
+    return;
+  }
+  // Apply shift/caps to alphabet keys
+  if (/^[a-z]$/.test(key)) {
+    input.value += (shift||caps) ? key.toUpperCase() : key;
+    if (shift) {shift=false;renderKeyboard();}
+    return;
+  }
+  // Regular key
+  input.value += key;
+  if (shift) {shift=false;renderKeyboard();}
+}
+
+renderKeyboard();
+</script>
+</body>
+</html>
+
+

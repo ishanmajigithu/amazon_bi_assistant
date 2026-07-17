@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Ishan Portfolio Pro</title>
+  <meta name="description" content="Ishan - Professional Frontend Developer Portfolio, featuring projects, skills, testimonials, and more.">
+  <meta property="og:title" content="Ishan Portfolio Pro" />
+  <meta property="og:description" content="Explore my best work, tech stack, testimonials, and download my CV." />
+  <link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/190/190411.png">
+
+  <!-- Google Fonts & Icons -->
+  <link href="https://fonts.googleapis.com/css?family=Montserrat:700,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+
+  <style>
+    body {
+      font-family: 'Montserrat', sans-serif; margin:0; color:#222; background:linear-gradient(135deg,#f5f7fa,#c3cfe2);
+      transition: background .2s, color .2s;
+    }
+    body.dark { background:linear-gradient(135deg,#191825,#3a4167); color:#fff; }
+    
+    nav {
+      display:flex;justify-content:space-between;align-items:center;
+      position:sticky;top:0;z-index:20;background:rgba(255,255,255,0.95);backdrop-filter:blur(8px);
+      padding:10px 7vw; box-shadow:0 1px 13px #e6e7ed18;
+      transition:background .22s;
+    }
+    .brand { font-weight: bold; font-size:1.22em; color:#413cff; letter-spacing:2px;}
+    .brand span { color:#ff7d5a;}
+    nav ul {display: flex; gap:28px;list-style:none;margin:0;padding:0;}
+    nav a {text-decoration:none;color:#222; font-weight:700;}
+    nav a:hover, nav a.active {color:#ff7d5a;}
+    body.dark nav { background:rgba(41,33,76,0.99);}
+    body.dark nav a { color: #fff;}
+    .theme-toggle {
+      margin-left: 12px; padding: 8px 13px; border: none; border-radius:50%;
+      background: linear-gradient(120deg,#ffd600,#ff7d5a 70%); color: #fff; font-size: 1.23em; cursor: pointer;
+      box-shadow: 0 2px 8px #ffd60022;
+    }
+    .glass-hero {
+      min-height: 68vh; display:flex;align-items:center;justify-content:center; flex-direction:column;
+      background:rgba(255,255,255,0.78);margin-bottom:-60px;backdrop-filter:blur(14px);
+      border-radius:0 0 85px 85px / 0 0 28px 28px; box-shadow:0 7px 45px #a1a3e822;
+      padding:70px 8vw 90px 8vw; text-align:center; position:relative;
+      overflow:hidden;
+    }
+    .glass-hero:before {
+      content:""; position:absolute;top:10px;left:-72px;width:240px;height:240px;
+      background:radial-gradient(circle,#ffd60044 0,#fff0 60%);
+      filter:blur(16px);z-index:0;
+    }
+    .glass-hero h1 {
+      position:relative; z-index:2; font-size:2.85em; font-weight:900; margin:.15em 0 .17em 0;
+      color: #353238; background: linear-gradient(92deg,#ff7d5a,#ffd600 95%);
+      -webkit-background-clip: text; background-clip:text;
+      -webkit-text-fill-color: transparent; background-size: 200% 200%; letter-spacing: 3px;
+    }
+    .hero-info {z-index:2; position:relative;}
+    .glass-hero .role {
+      font-size:1.21em;letter-spacing:1.2px; color:#5542a7;font-weight:700; margin-bottom:13px;
+    }
+    .hero-btns {
+      margin-top:30px; display:flex;gap:21px;justify-content:center;
+    }
+    .hero-btns a, .hero-btns button {
+      border:none; border-radius:8px; padding:12px 31px; font-weight:800; font-size:1.07em;
+      background:#ffd600; color:#232241; text-decoration:none; cursor:pointer; transition:.16s;
+      box-shadow:0 1px 9px #ffd60033;
+    }
+    .hero-btns a:hover, .hero-btns button:hover {background:#ff7d5a;color:#fff;}
+    .typed {font-weight: 600; display: inline-block; color: #313170;}
+    .stats-bar {display:flex;justify-content:center;gap:38px;margin:28px 0 0 0;}
+    .stat {font-weight:bold;font-size:1.13em;}
+    .stat-num {font-size:2em; color:#ff7d5a;font-weight:900;}
+    section.section, .section {max-width:1000px;margin:auto;padding:55px 0 34px 0;}
+    .section h2 {font-size:2em;margin-bottom:20px;text-align:center;font-weight:900;}
+    .about-row{display:flex;align-items:center;gap:38px;flex-wrap:wrap;}
+    .about-img{border-radius:100px;width:150px;height:150px;object-fit:cover;box-shadow:0 2px 24px #ff7d5a78;}
+    .about-main{flex:1;font-size:1.15em;}
+    .skills{margin-top:11px;}
+    .skill-bar{margin-bottom:9px;display:flex;align-items:center;gap:13px;}
+    .skill-label{font-weight:800;min-width:90px;}
+    .progress {flex:1; background:#eee;border-radius:7px;height:16px;overflow:hidden;}
+    .progress div{height:100%;background:linear-gradient(90deg,#ffd600,#ff7d5a 85%);border-radius:6px;}
+    .projects-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px;margin-top:28px;}
+    .project-card {
+      background: linear-gradient(95deg,#fffbee 0%,#ffd60021 100%);
+      border-radius:14px;box-shadow:0 2px 16px #ffd60019;padding:23px 18px;display:flex;flex-direction:column;gap:12px;transition:box-shadow .17s,transform .13s;
+    }
+    .project-card:hover {box-shadow:0 8px 40px #ff7d5a52;transform:scale(1.03);}
+    .project-title{font-weight:900;font-size:1.17em;}
+    .project-desc{font-size:1em;color:#4e4b6f;}
+    .project-tags{margin:6px 0;}
+    .tag{display:inline-block;background:#ff7d5a16;color:#ff7d5a;font-weight:700;padding:3px 13px;border-radius:16px;margin-right:7px;font-size:0.97em;}
+    .project-link{color:#ff7d5a;text-decoration:none;font-weight:700;}
+    .project-link:hover{text-decoration:underline;}
+    .filter-bar{display:flex;justify-content:center;gap:12px;margin-bottom:23px;}
+    .filter-bar button{background:#ddd;color:#444;border:none;padding:7px 21px;border-radius:20px;font-weight:700;cursor:pointer;}
+    .filter-bar button.active{background:#ffd600;color:#fff;}
+    .testimonial-section{background:rgba(255,255,255,0.65);border-radius:24px;box-shadow:0 2px 20px #ffd60015;margin-top:28px;padding:32px 12px;}
+    .testimonial-quote{font-size:1.16em;font-style:italic;margin-bottom:14px;}
+    .testimonial-author{font-weight:700;color:#ff7d5a;}
+    .timeline{margin:32px 0 0 0;}
+    .timeline-item{margin-bottom:21px;}
+    .timeline-title{font-weight:900;}
+    .timeline-desc{color:#645d8c;margin-bottom:3px;}
+    body.dark .social-links a {color:#ffd600;}
+    .contact-form{display:flex;flex-direction:column;gap:17px;max-width:420px;margin:auto;}
+    .contact-form input,.contact-form textarea{font-size:1em;padding:10px 12px;border-radius:7px;border:2px solid #ffd60044;margin-bottom:6px;resize:vertical;}
+    .contact-form button{background:linear-gradient(90deg,#ffd600,#ff7d5a 100%);color:#fff;font-weight:900;padding:10px 0;border:none;border-radius:7px;cursor:pointer;box-shadow:0 2px 11px #ffd60022;font-size:1em;}
+    .contact-form button:hover{background:#ff7d5a;}
+    footer{text-align:center;color:#686cc7;font-size:.97em;padding:18px 0;}
+    #scrollUp{position:fixed;bottom:32px;right:29px;z-index:999;background:#ffd600;color:#222;padding:7px 14px;border-radius:50%;box-shadow:0 1px 14px #ffd60055;cursor:pointer;display:none;border:none;font-size:1.4em;}
+    #scrollUp:hover{background:#ff7d5a;color:#fff;}
+    @media screen and (max-width:700px){
+      .glass-hero{padding:36px 0 60px 0;}
+      .section{padding:38px 8px;}
+      nav{padding:10px 2vw;}
+      .about-row{flex-direction:column;align-items:flex-start;}
+      .about-img{width:100px;height:100px;}
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="brand">Ishan<span>Pro</span></div>
+    <ul>
+      <li><a href="#hero" class="active">Home</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#projects">Projects</a></li>
+      <li><a href="#testimonials">Testimonials</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+    <button class="theme-toggle" id="themeToggle"><i class="fa-solid fa-moon"></i></button>
+  </nav>
+
+  <header class="glass-hero" id="hero">
+    <h1>Ishan Portfolio Pro</h1>
+    <div class="hero-info">
+      <div class="role">Web Developer & Designer</div>
+      <span class="typed" id="typed"></span>
+      <div class="hero-btns">
+        <a href="#projects">My Work</a>
+        <button onclick="downloadCV()">Download CV <i class="fa-solid fa-download"></i></button>
+      </div>
+      <div class="stats-bar">
+        <div class="stat"><div class="stat-num" id="stat-years">0</div>Years Experience</div>
+        <div class="stat"><div class="stat-num" id="stat-projects">0</div>Projects</div>
+        <div class="stat"><div class="stat-num" id="stat-clients">0</div>Clients</div>
+      </div>
+    </div>
+  </header>
+
+  <section class="section" id="about">
+    <h2>About Me</h2>
+    <div class="about-row">
+      <img src="https://avatars.githubusercontent.com/u/9919?s=280&v=4" class="about-img" alt="Your Photo"/>
+      <div class="about-main">
+        <p>Hi, I'm Ishan—a frontend engineer with a passion for beautiful, user-centered web design. From building cinematic landing pages to powerful web apps, my aim is always clarity, performance, and delight.</p>
+        <!-- Skill progress bars -->
+        <div class="skills">
+          <div class="skill-bar"><span class="skill-label">HTML5</span><div class="progress"><div style="width:98%"></div></div></div>
+          <div class="skill-bar"><span class="skill-label">CSS3/SCSS</span><div class="progress"><div style="width:95%"></div></div></div>
+          <div class="skill-bar"><span class="skill-label">JS/TS</span><div class="progress"><div style="width:90%"></div></div></div>
+          <div class="skill-bar"><span class="skill-label">React</span><div class="progress"><div style="width:86%"></div></div></div>
+          <div class="skill-bar"><span class="skill-label">UI Design</span><div class="progress"><div style="width:85%"></div></div></div>
+        </div>
+      </div>
+    </div>
+    <!-- Timeline -->
+    <div class="timeline">
+      <div class="timeline-item">
+        <div class="timeline-title">Frontend Developer – Freelance (2023–2025)</div>
+        <div class="timeline-desc">Led bespoke web projects for 10+ global clients, delivering home services, event, and booking websites.</div>
+        <div class="timeline-date">2023-2025</div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-title">B.Sc. Computer Science</div>
+        <div class="timeline-desc">National Institute of Technology</div>
+        <div class="timeline-date">2020–2023</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="projects">
+    <h2>Projects</h2>
+    <div class="filter-bar">
+      <button class="active" onclick="filterProjects('all')">All</button>
+      <button onclick="filterProjects('react')">React</button>
+      <button onclick="filterProjects('design')">Design</button>
+      <button onclick="filterProjects('backend')">Backend</button>
+    </div>
+    <div class="projects-grid" id="projectGrid">
+      <div class="project-card" data-tags="design react">
+        <div class="project-title">Ishan Currency Converter Pro</div>
+        <div class="project-desc">All-country currency converter with animated UI and custom virtual keyboard.</div>
+        <div class="project-tags"><span class="tag">React</span><span class="tag">Design</span></div>
+        <a href="#" class="project-link">See project</a>
+      </div>
+      <div class="project-card" data-tags="design">
+        <div class="project-title">Birthday Wishes Template</div>
+        <div class="project-desc">A cinematic, emotional page for creative online birthday wishes.</div>
+        <div class="project-tags"><span class="tag">Design</span></div>
+        <a href="#" class="project-link">See project</a>
+      </div>
+      <div class="project-card" data-tags="react backend">
+        <div class="project-title">Booking Platform</div>
+        <div class="project-desc">Modern home-services booking with registration forms and API integrations.</div>
+        <div class="project-tags"><span class="tag">React</span><span class="tag">Backend</span></div>
+        <a href="#" class="project-link">See project</a>
+      </div>
+      <!-- Add more cards -->
+    </div>
+    <div class="blog-preview">
+      <div class="blog-card"><div class="blog-card-title">How I Created My Portfolio</div><div>A guide to designing and deploying a modern dev site.</div></div>
+      <div class="blog-card"><div class="blog-card-title">10 UI Tricks with CSS</div><div>My favorite tips for styling animations & layouts.</div></div>
+    </div>
+  </section>
+
+  <section class="section testimonial-section" id="testimonials">
+    <h2>Testimonials</h2>
+    <div class="testimonial-quote">“Working with Ishan was a game changer—every pixel was crafted with care and delivered on time!”</div>
+    <div class="testimonial-author">— Priya S., Marketing Lead</div>
+    <div class="testimonial-quote">“Ishan’s attention to performance and user experience made our product stand out in the market.”</div>
+    <div class="testimonial-author">— Arjun B., Startup CTO</div>
+  </section>
+
+  <section class="section" id="contact">
+    <h2>Contact</h2>
+    <form class="contact-form" id="contactForm">
+      <input type="text" placeholder="Your Name" required>
+      <input type="email" placeholder="Your Email" required>
+      <textarea placeholder="Your Message" rows="4" required></textarea>
+      <button type="submit">Send Message</button>
+    </form>
+    <div class="social-links">
+      <a href="#"><i class="fab fa-github"></i></a>
+      <a href="#"><i class="fab fa-linkedin"></i></a>
+      <a href="#"><i class="fab fa-twitter"></i></a>
+      <a href="#"><i class="fab fa-dribbble"></i></a>
+    </div>
+  </section>
+
+  <footer>
+    &copy; 2025 Ishan Portfolio Pro • <a href="#" style="color:#ff7d5a;">Privacy</a> • <a href="#" style="color:#ff7d5a;">Legal</a>
+  </footer>
+  <button id="scrollUp" title="Go to top"><i class="fa-solid fa-arrow-up"></i></button>
+
+  <script>
+  // Typing animation
+  const typedEl = document.getElementById('typed');
+  const roles = ['Design-lover.', 'UI/UX Enthusiast.', 'React Specialist.', 'Creative Coder.', 'Frontend Problem Solver.'];
+  let roleIdx = 0, charIdx = 0, erasing = false;
+  function typeAnim() {
+    let text = roles[roleIdx];
+    typedEl.textContent = text.slice(0, charIdx);
+    if (!erasing && charIdx <= text.length) { charIdx++; }
+    else if (erasing && charIdx > 0) { charIdx--; }
+    if (charIdx === text.length + 1) { erasing = true; setTimeout(typeAnim, 850); }
+    else if (erasing && charIdx === 0) { erasing = false; roleIdx = (roleIdx + 1) % roles.length; setTimeout(typeAnim, 350); }
+    else { setTimeout(typeAnim, 37); }
+  }
+  typeAnim();
+
+  // Theme switch
+  const themeBtn = document.getElementById('themeToggle');
+  themeBtn.onclick = () => {
+    document.body.classList.toggle('dark');
+    themeBtn.innerHTML = document.body.classList.contains('dark')
+      ? '<i class="fa-solid fa-sun"></i>' : '<i class="fa-solid fa-moon"></i>';
+  }
+
+  // Scroll-up btn
+  const scrollUpBtn = document.getElementById('scrollUp');
+  window.addEventListener('scroll', () => {
+    scrollUpBtn.style.display = window.scrollY > 240 ? 'block' : 'none';
+  });
+  scrollUpBtn.onclick = () => { window.scrollTo({top:0,behavior:"smooth"}); };
+
+  // Fake stat counters
+  function animateStats() {
+    let years = 0, projects = 0, clients = 0;
+    const yInt = setInterval(()=>{if(years<3){years++;document.getElementById('stat-years').innerText=years;}else clearInterval(yInt);},333);
+    const pInt = setInterval(()=>{if(projects<24){projects++;document.getElementById('stat-projects').innerText=projects;}else clearInterval(pInt);},44);
+    const cInt = setInterval(()=>{if(clients<10){clients++;document.getElementById('stat-clients').innerText=clients;}else clearInterval(cInt);},99);
+  }
+  window.onload = animateStats;
+
+  // Download CV
+  function downloadCV(){
+    // Replace with your PDF CV link
+    window.open('https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf', '_blank');
+  }
+
+  // Project filter
+  function filterProjects(tag) {
+    document.querySelectorAll('.filter-bar button').forEach(b => b.classList.remove('active'));
+    if(tag==='all') document.querySelector('.filter-bar button').classList.add('active');
+    else document.querySelector(`.filter-bar button[onclick*="${tag}"]`).classList.add('active');
+    document.querySelectorAll('.project-card').forEach(card => {
+      if(tag==='all' || card.dataset.tags.includes(tag)) card.style.display = "";
+      else card.style.display = "none";
+    });
+  }
+  window.filterProjects = filterProjects;
+
+  // Dummy contact - replace with real API/email handler
+  document.getElementById('contactForm').onsubmit = function(e) {
+    e.preventDefault();
+    alert("Thanks for your message! (Demo only)");
+    this.reset();
+  };
+
+  // Update active nav
+  document.querySelectorAll('nav a').forEach(link => {
+    link.onclick = () => {
+      document.querySelectorAll('nav a').forEach(l=>l.classList.remove('active'));
+      link.classList.add('active');
+    }
+  });
+  </script>
+</body>
+</html>
+

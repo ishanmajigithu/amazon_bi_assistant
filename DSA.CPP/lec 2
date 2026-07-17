@@ -1,0 +1,12 @@
+// #include<iostream>
+// using namespace std;
+// int main(){
+//     int age =20;
+//     char grade='A';
+//     float pi=3.14;
+//     bool isAdult=true;
+//     double largeDecimal=3.141592653589793238;
+//     cout<< sizeof(age) <<endl;
+//     return 0;
+    
+// }

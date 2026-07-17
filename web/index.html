@@ -1,0 +1,1889 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ServiceHub - AI-Powered Services</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        :root {
+            --primary: #4361ee;
+            --secondary: #3a0ca3;
+            --accent: #f72585;
+            --light: #f8f9fa;
+            --dark: #212529;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f5f7fb;
+            color: var(--dark);
+        }
+        
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+        
+        .search-input:focus {
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.3);
+        }
+        
+        .active-tab {
+            color: var(--primary);
+            position: relative;
+        }
+        
+        .active-tab::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background-color: var(--primary);
+        }
+        
+        .promo-banner {
+            background: linear-gradient(135deg, #4361ee 0%, #3a0ca3 100%);
+            border-radius: 16px;
+            overflow: hidden;
+        }
+        
+        .service-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .bottom-nav {
+            box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.05);
+            border-top-left-radius: 20px;
+            border-top-right-radius: 20px;
+        }
+        
+        .notification-dot {
+            position: absolute;
+            top: 3px;
+            right: 3px;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: var(--accent);
+        }
+        
+        .cart-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background-color: var(--accent);
+            color: white;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            font-weight: bold;
+        }
+        
+        .cart-panel {
+            transform: translateX(100%);
+            transition: transform 0.3s ease-in-out;
+            box-shadow: -5px 0 15px rgba(0, 0, 0, 0.1);
+            z-index: 40;
+        }
+        
+        .cart-panel.open {
+            transform: translateX(0);
+        }
+        
+        .cart-item {
+            border-bottom: 1px solid #f1f1f1;
+            padding: 12px 0;
+        }
+        
+        .location-modal {
+            background-color: rgba(0, 0, 0, 0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 50;
+        }
+        
+        .location-modal.active {
+            display: flex;
+        }
+        
+        .location-modal-content {
+            transform: translateY(-20px);
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+        
+        .location-modal.active .location-modal-content {
+            transform: translateY(0);
+            opacity: 1;
+        }
+        
+        .add-to-cart-btn {
+            transition: all 0.3s ease;
+        }
+        
+        .add-to-cart-btn.added {
+            background-color: #10b981 !important;
+        }
+        
+        /* Fix for overlay issues */
+        .overlay-fix {
+            position: relative;
+            z-index: 10;
+        }
+        
+        /* Support menu styles */
+        .support-menu {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+        }
+        
+        .support-menu.active {
+            display: flex;
+        }
+        
+        .support-menu-content {
+            background-color: white;
+            border-radius: 16px;
+            width: 85%;
+            max-width: 400px;
+            padding: 20px;
+            transform: translateY(-20px);
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+        
+        .support-menu.active .support-menu-content {
+            transform: translateY(0);
+            opacity: 1;
+        }
+        
+        .support-option {
+            display: flex;
+            align-items: center;
+            padding: 16px;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .support-option:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .support-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 16px;
+        }
+        
+        .support-text {
+            flex: 1;
+        }
+        
+        .support-text h3 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        
+        .support-text p {
+            font-size: 13px;
+            color: #6b7280;
+        }
+        
+        /* Support pages */
+        .support-page {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: white;
+            z-index: 100;
+            transform: translateX(100%);
+            transition: transform 0.3s ease-in-out;
+            overflow-y: auto;
+        }
+        
+        .support-page.active {
+            transform: translateX(0);
+        }
+        
+        .support-header {
+            display: flex;
+            align-items: center;
+            padding: 16px;
+            background-color: white;
+            border-bottom: 1px solid #f1f1f1;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        
+        .support-content {
+            padding: 16px;
+        }
+        
+        /* Service Problem Page */
+        .problem-input {
+            width: 100%;
+            min-height: 120px;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 12px;
+            resize: vertical;
+        }
+        
+        .problem-input-container {
+            position: relative;
+        }
+        
+        .send-problem-btn {
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 8px 16px;
+            font-size: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .image-gallery {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-top: 16px;
+        }
+        
+        .gallery-image {
+            width: 100%;
+            aspect-ratio: 1;
+            object-fit: cover;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+        
+        .gallery-image:hover {
+            transform: scale(1.05);
+        }
+        
+        /* Contact Agents Page */
+        .agent-card {
+            display: flex;
+            background-color: white;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+        
+        .agent-available {
+            border-left: 4px solid #10b981;
+        }
+        
+        .agent-unavailable {
+            border-left: 4px solid #ef4444;
+        }
+        
+        .agent-image {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            object-fit: cover;
+            margin-right: 12px;
+        }
+        
+        .status-available {
+            color: #10b981;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .status-unavailable {
+            color: #ef4444;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .call-btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 8px 16px;
+            font-size: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .call-btn:disabled {
+            background-color: #9ca3af;
+            cursor: not-allowed;
+        }
+        
+        /* Live Chat Page */
+        .chat-container {
+            display: flex;
+            flex-direction: column;
+            height: calc(100vh - 140px);
+        }
+        
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+            background-color: #f8f9fa;
+            border-radius: 12px;
+            margin-bottom: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .message {
+            max-width: 80%;
+            padding: 12px;
+            border-radius: 12px;
+            position: relative;
+        }
+        
+        .message-incoming {
+            background-color: white;
+            align-self: flex-start;
+            border-bottom-left-radius: 4px;
+        }
+        
+        .message-outgoing {
+            background-color: #4361ee;
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 4px;
+        }
+        
+        .message-time {
+            font-size: 10px;
+            margin-top: 4px;
+            opacity: 0.7;
+        }
+        
+        .chat-input-container {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+        
+        .chat-input {
+            flex: 1;
+            border: 1px solid #e5e7eb;
+            border-radius: 24px;
+            padding: 12px 16px;
+            font-size: 14px;
+        }
+        
+        .send-chat-btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        
+        /* Help & Feedback Page */
+        .feedback-input {
+            width: 100%;
+            min-height: 150px;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 12px;
+            resize: vertical;
+        }
+        
+        .rating-stars {
+            display: flex;
+            gap: 8px;
+            margin: 16px 0;
+        }
+        
+        .star {
+            color: #e5e7eb;
+            font-size: 24px;
+            cursor: pointer;
+            transition: color 0.2s ease;
+        }
+        
+        .star.active {
+            color: #fbbf24;
+        }
+        
+        .star:hover {
+            color: #fbbf24;
+        }
+        
+        /* Notifications Page */
+        .notification-page {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: white;
+            z-index: 100;
+            transform: translateX(100%);
+            transition: transform 0.3s ease-in-out;
+            overflow-y: auto;
+        }
+        
+        .notification-page.active {
+            transform: translateX(0);
+        }
+        
+        .notification-item {
+            padding: 16px;
+            border-bottom: 1px solid #f1f1f1;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        
+        .notification-item:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .notification-item.unread {
+            background-color: #f0f7ff;
+        }
+        
+        .notification-detail {
+            padding: 16px;
+        }
+        
+        .notification-time {
+            font-size: 12px;
+            color: #6b7280;
+            margin-top: 4px;
+        }
+        
+        /* Search results */
+        .search-results {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            width: 100%;
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            margin-top: 8px;
+            max-height: 300px;
+            overflow-y: auto;
+            display: none;
+            z-index: 20;
+        }
+        
+        .search-results.active {
+            display: block;
+        }
+        
+        .search-result-item {
+            padding: 12px 16px;
+            border-bottom: 1px solid #f1f1f1;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        
+        .search-result-item:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .search-result-item:last-child {
+            border-bottom: none;
+        }
+        
+        /* Search icon button */
+        .search-icon-btn {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #6b7280;
+            cursor: pointer;
+        }
+        
+        /* Profile Page */
+        .profile-page {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: white;
+            z-index: 100;
+            transform: translateX(100%);
+            transition: transform 0.3s ease-in-out;
+            overflow-y: auto;
+        }
+        
+        .profile-page.active {
+            transform: translateX(0);
+        }
+        
+        .profile-header {
+            display: flex;
+            align-items: center;
+            padding: 16px;
+            background-color: white;
+            border-bottom: 1px solid #f1f1f1;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        
+        .profile-content {
+            padding: 16px;
+        }
+        
+        .profile-image {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid #e5e7eb;
+            margin: 0 auto 16px;
+            display: block;
+            cursor: pointer;
+        }
+        
+        .profile-info-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 16px;
+            border-bottom: 1px solid #f1f1f1;
+        }
+        
+        .profile-info-item:last-child {
+            border-bottom: none;
+        }
+        
+        .info-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 16px;
+            background-color: #f8f9fa;
+        }
+        
+        .info-content {
+            flex: 1;
+        }
+        
+        .info-content h3 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        
+        .info-content p {
+            font-size: 14px;
+            color: #6b7280;
+        }
+        
+        .payment-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 16px;
+        }
+        
+        .payment-table th, .payment-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        
+        .payment-table th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+        }
+        
+        .payment-status {
+            padding: 4px 8px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .status-completed {
+            background-color: #d1fae5;
+            color: #065f46;
+        }
+        
+        .status-pending {
+            background-color: #fef3c7;
+            color: #92400e;
+        }
+        
+        .status-failed {
+            background-color: #fee2e2;
+            color: #b91c1c;
+        }
+        
+        .logout-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(45deg, #ff6b6b, #ff8e8e);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 16px;
+            margin-top: 24px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(255, 107, 107, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .logout-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(255, 107, 107, 0.4);
+        }
+        
+        .logout-btn:active {
+            transform: translateY(0);
+        }
+        
+        .logout-btn::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(
+                to bottom right,
+                rgba(255, 255, 255, 0.2),
+                rgba(255, 255, 255, 0.1),
+                rgba(255, 255, 255, 0.05),
+                transparent
+            );
+            transform: rotate(30deg);
+            animation: glowing 2s infinite;
+        }
+        
+        @keyframes glowing {
+            0% {
+                left: -50%;
+            }
+            100% {
+                left: 150%;
+            }
+        }
+        
+        .location-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 16px;
+        }
+        
+        .location-btn {
+            flex: 1;
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .btn-outline {
+            background-color: transparent;
+            border: 1px solid #e5e7eb;
+            color: #6b7280;
+        }
+        
+        /* AI Assistant */
+        .ai-assistant {
+            position: fixed;
+            bottom: 80px;
+            right: 20px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #4361ee 0%, #3a0ca3 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            box-shadow: 0 4px 12px rgba(67, 97, 238, 0.3);
+            cursor: pointer;
+            z-index: 30;
+        }
+        
+        .ai-panel {
+            position: fixed;
+            bottom: 150px;
+            right: 20px;
+            width: 300px;
+            height: 400px;
+            background-color: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            display: none;
+            flex-direction: column;
+            z-index: 30;
+            overflow: hidden;
+        }
+        
+        .ai-panel.active {
+            display: flex;
+        }
+        
+        .ai-header {
+            padding: 16px;
+            background: linear-gradient(135deg, #4361ee 0%, #3a0ca3 100%);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .ai-messages {
+            flex: 1;
+            padding: 16px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .ai-message {
+            max-width: 80%;
+            padding: 12px;
+            border-radius: 12px;
+            font-size: 14px;
+        }
+        
+        .ai-message.user {
+            background-color: #4361ee;
+            color: white;
+            align-self: flex-end;
+        }
+        
+        .ai-message.bot {
+            background-color: #f1f5f9;
+            color: #334155;
+            align-self: flex-start;
+        }
+        
+        .ai-input-container {
+            display: flex;
+            padding: 12px;
+            border-top: 1px solid #e5e7eb;
+        }
+        
+        .ai-input {
+            flex: 1;
+            border: 1px solid #e5e7eb;
+            border-radius: 20px;
+            padding: 8px 16px;
+            font-size: 14px;
+        }
+        
+        .ai-send-btn {
+            background-color: #4361ee;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-left: 8px;
+            cursor: pointer;
+        }
+        
+        /* Loading animation */
+        .loading-dots {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            padding: 12px;
+        }
+        
+        .loading-dots span {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: #4361ee;
+            animation: bounce 1.5s infinite ease-in-out;
+        }
+        
+        .loading-dots span:nth-child(1) {
+            animation-delay: 0s;
+        }
+        
+        .loading-dots span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+        
+        .loading-dots span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+        
+        @keyframes bounce {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-5px);
+            }
+        }
+        
+        /* New Pages */
+        .page {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: white;
+            z-index: 100;
+            transform: translateX(100%);
+            transition: transform 0.3s ease-in-out;
+            overflow-y: auto;
+        }
+        
+        .page.active {
+            transform: translateX(0);
+        }
+        
+        .page-header {
+            display: flex;
+            align-items: center;
+            padding: 16px;
+            background-color: white;
+            border-bottom: 1px solid #f1f1f1;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        
+        .page-content {
+            padding: 16px;
+        }
+        
+        /* Bookings Page */
+        .booking-card {
+            background-color: white;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+        }
+        
+        .booking-image {
+            width: 80px;
+            height: 80px;
+            border-radius: 12px;
+            object-fit: cover;
+            margin-right: 16px;
+        }
+        
+        .booking-status {
+            padding: 4px 8px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-top: 4px;
+        }
+        
+        /* Explore Page */
+        .service-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+        
+        .service-card {
+            background-color: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+        
+        .service-card-image {
+            width: 100%;
+            height: 120px;
+            object-fit: cover;
+        }
+        
+        .service-card-content {
+            padding: 12px;
+        }
+        
+        .service-rating {
+            display: flex;
+            align-items: center;
+            margin-top: 4px;
+        }
+        
+        .service-rating i {
+            color: #fbbf24;
+            font-size: 12px;
+            margin-right: 2px;
+        }
+        
+        .service-price {
+            font-weight: bold;
+            margin-top: 4px;
+        }
+        
+        .service-card-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 8px;
+        }
+        
+        /* Location Page */
+        .location-option {
+            display: flex;
+            align-items: center;
+            padding: 16px;
+            background-color: #f8f9fa;
+            border-radius: 12px;
+            margin-bottom: 16px;
+            cursor: pointer;
+        }
+        
+        .location-option-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: #4361ee;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 16px;
+        }
+        
+        .address-input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            resize: vertical;
+            min-height: 100px;
+        }
+        
+        /* Payment Methods Page */
+        .payment-method {
+            display: flex;
+            align-items: center;
+            padding: 16px;
+            background-color: white;
+            border-radius: 12px;
+            margin-bottom: 16px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+        
+        .payment-method-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            background-color: #f8f9fa;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 16px;
+        }
+        
+        /* Image Upload */
+        .image-upload {
+            position: relative;
+            display: inline-block;
+            cursor: pointer;
+        }
+        
+        .image-upload input {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+        }
+        
+        .image-upload-overlay {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            background-color: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 4px 8px;
+            border-radius: 50%;
+            font-size: 12px;
+        }
+        
+        /* Booking Detail Page */
+        .booking-detail-card {
+            background-color: white;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+        
+        .booking-detail-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 12px;
+            margin-bottom: 16px;
+        }
+        
+        .detail-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #f1f1f1;
+        }
+        
+        .detail-item:last-child {
+            border-bottom: none;
+        }
+        
+        /* Send buttons */
+        .send-btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 16px;
+            font-size: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 8px;
+        }
+        
+        /* Service Detail Page */
+        .service-detail-page {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: white;
+            z-index: 100;
+            transform: translateX(100%);
+            transition: transform 0.3s ease-in-out;
+            overflow-y: auto;
+        }
+        
+        .service-detail-page.active {
+            transform: translateX(0);
+        }
+        
+        .service-detail-header {
+            display: flex;
+            align-items: center;
+            padding: 16px;
+            background-color: white;
+            border-bottom: 1px solid #f1f1f1;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        
+        .service-detail-content {
+            padding: 16px;
+        }
+        
+        .service-detail-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 12px;
+            margin-bottom: 16px;
+        }
+        
+        .service-detail-price {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--primary);
+            margin-bottom: 16px;
+        }
+        
+        .service-description {
+            margin-bottom: 16px;
+            line-height: 1.6;
+        }
+        
+        .service-features {
+            margin-bottom: 16px;
+        }
+        
+        .service-feature {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        
+        .service-feature i {
+            color: var(--primary);
+            margin-right: 8px;
+        }
+        
+        .book-service-btn {
+            width: 100%;
+            padding: 16px;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 16px;
+            margin-top: 24px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .book-service-btn:hover {
+            background-color: var(--secondary);
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen">
+    <div class="flex flex-col flex-grow max-w-md mx-auto w-full bg-white shadow-lg rounded-b-2xl overflow-hidden overlay-fix">
+        <!-- Location Header -->
+        <div class="flex items-center justify-between p-4 bg-white border-b border-gray-100">
+            <div class="flex items-center">
+                <i class="fas fa-map-marker-alt text-primary mr-2"></i>
+                <div class="location-display">
+                    <p class="text-sm font-medium">Delivering to</p>
+                    <p class="text-xs text-gray-600 current-location">Current Location</p>
+                </div>
+            </div>
+            <button class="px-3 py-1 bg-gray-100 rounded-full text-xs font-medium change-location-btn">Change</button>
+        </div>
+
+        <!-- Top Navbar -->
+        <div class="flex items-center justify-between p-4 bg-white shadow-sm">
+            <button class="p-2 rounded-full bg-gray-100 hover:bg-gray-200 transition open-support-menu">
+                <i class="fas fa-bars text-gray-600"></i>
+            </button>
+            
+            <div class="relative w-2/3">
+                <input
+                    type="text"
+                    placeholder="Search services..."
+                    class="w-full px-4 py-3 pl-10 text-sm border border-gray-200 rounded-full focus:outline-none search-input"
+                />
+                <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                <button class="search-icon-btn">
+                    <i class="fas fa-search"></i>
+                </button>
+                <div class="search-results">
+                    <div class="search-result-item" data-service="plumbing">
+                        <p class="font-medium">Home Repair Services</p>
+                        <p class="text-xs text-gray-500">Plumbing, electrical, etc.</p>
+                    </div>
+                    <div class="search-result-item" data-service="painting">
+                        <p class="font-medium">Painting Services</p>
+                        <p class="text-xs text-gray-500">Walls, furniture, etc.</p>
+                    </div>
+                    <div class="search-result-item" data-service="it-support">
+                        <p class="font-medium">IT Support</p>
+                        <p class="text-xs text-gray-500">Setup, repair, network</p>
+                    </div>
+                    <div class="search-result-item" data-service="cleaning">
+                        <p class="font-medium">Cleaning Services</p>
+                        <p class="text-xs text-gray-500">Home, office, deep clean</p>
+                    </div>
+                </div>
+            </div>
+            
+            <button class="p-2 rounded-full bg-gray-100 hover:bg-gray-200 transition relative open-notifications">
+                <i class="fas fa-bell text-gray-600"></i>
+                <span class="notification-dot"></span>
+            </button>
+        </div>
+
+        <!-- Tabs -->
+        <div class="flex justify-around items-center px-4 pt-2 border-b border-gray-100">
+            <button class="py-3 font-medium text-gray-600 active-tab">All Services</button>
+            <button class="py-3 font-medium text-gray-600">Home</button>
+            <button class="py-3 font-medium text-gray-600">Business</button>
+            <button class="py-3 font-medium text-gray-600">Health</button>
+        </div>
+
+        <!-- Banner / Slider -->
+        <div class="m-4 h-40 promo-banner flex items-center justify-between text-white shadow-lg overflow-hidden">
+            <div class="p-5">
+                <h3 class="text-xl font-bold">Premium Service Package</h3>
+                <p class="text-sm mt-2 opacity-90">Get 20% off on your first booking</p>
+                <button class="mt-4 px-4 py-2 bg-white text-primary rounded-full text-xs font-semibold">Book Now</button>
+            </div>
+            <div class="h-full flex items-end">
+                <div class="h-full w-40 bg-blue-400 flex items-center justify-center">
+                    <i class="fas fa-tags text-white text-4xl"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Service Section -->
+        <div class="px-4">
+            <h2 class="text-lg font-bold text-gray-800 mb-2">Popular Services</h2>
+            
+            <div class="grid grid-cols-2 gap-3">
+                <div class="bg-white rounded-xl p-4 shadow-sm card-hover border border-gray-100 relative service-card" data-service="plumbing">
+                    <div class="service-icon bg-blue-100">
+                        <i class="fas fa-tools text-blue-500 text-lg"></i>
+                    </div>
+                    <p class="mt-3 font-semibold text-gray-800">Home Repair</p>
+                    <p class="text-xs text-gray-500 mt-1">Plumbing, electrical, etc.</p>
+                    <p class="text-sm font-bold text-gray-800 mt-2">$49.99</p>
+                    <button class="add-to-cart-btn absolute bottom-3 right-3 w-8 h-8 rounded-full bg-primary flex items-center justify-center">
+                        <i class="fas fa-plus text-white text-xs"></i>
+                    </button>
+                </div>
+                
+                <div class="bg-white rounded-xl p-4 shadow-sm card-hover border border-gray-100 relative service-card" data-service="painting">
+                    <div class="service-icon bg-green-100">
+                        <i class="fas fa-paint-roller text-green-500 text-lg"></i>
+                    </div>
+                    <p class="mt-3 font-semibold text-gray-800">Painting</p>
+                    <p class="text-xs text-gray-500 mt-1">Walls, furniture, etc.</p>
+                    <p class="text-sm font-bold text-gray-800 mt-2">$89.99</p>
+                    <button class="add-to-cart-btn absolute bottom-3 right-3 w-8 h-8 rounded-full bg-primary flex items-center justify-center">
+                        <i class="fas fa-plus text-white text-xs"></i>
+                    </button>
+                </div>
+                
+                <div class="bg-white rounded-xl p-4 shadow-sm card-hover border border-gray-100 relative service-card" data-service="it-support">
+                    <div class="service-icon bg-purple-100">
+                        <i class="fas fa-laptop-house text-purple-500 text-lg"></i>
+                    </div>
+                    <p class="mt-3 font-semibold text-gray-800">IT Support</p>
+                    <p class="text-xs text-gray-500 mt-1">Setup, repair, network</p>
+                    <p class="text-sm font-bold text-gray-800 mt-2">$69.99</p>
+                    <button class="add-to-cart-btn absolute bottom-3 right-3 w-8 h-8 rounded-full bg-primary flex items-center justify-center">
+                        <i class="fas fa-plus text-white text-xs"></i>
+                    </button>
+                </div>
+                
+                <div class="bg-white rounded-xl p-4 shadow-sm card-hover border border-gray-100 relative service-card" data-service="cleaning">
+                    <div class="service-icon bg-yellow-100">
+                        <i class="fas fa-soap text-yellow-500 text-lg"></i>
+                    </div>
+                    <p class="mt-3 font-semibold text-gray-800">Cleaning</p>
+                    <p class="text-xs text-gray-500 mt-1">Home, office, deep clean</p>
+                    <p class="text-sm font-bold text-gray-800 mt-2">$59.99</p>
+                    <button class="add-to-cart-btn absolute bottom-3 right-3 w-8 h-8 rounded-full bg-primary flex items-center justify-center">
+                        <i class="fas fa-plus text-white text-xs"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Categories Section -->
+        <div class="px-4 mt-6">
+            <div class="flex justify-between items-center mb-3">
+                <h2 class="text-lg font-bold text-gray-800">Categories</h2>
+                <button class="text-xs text-primary font-semibold">View all</button>
+            </div>
+            
+            <div class="flex overflow-x-auto space-x-3 pb-3 hide-scrollbar">
+                <div class="flex flex-col items-center flex-shrink-0">
+                    <div class="w-16 h-16 rounded-full bg-orange-50 flex items-center justify-center">
+                        <i class="fas fa-home text-orange-500 text-xl"></i>
+                    </div>
+                    <span class="text-xs mt-2 font-medium">Home</span>
+                </div>
+                
+                <div class="flex flex-col items-center flex-shrink-0">
+                    <div class="w-16 h-16 rounded-full bg-blue-50 flex items-center justify-center">
+                        <i class="fas fa-briefcase text-blue-500 text-xl"></i>
+                    </div>
+                    <span class="text-xs mt-2 font-medium">Business</span>
+                </div>
+                
+                <div class="flex flex-col items-center flex-shrink-0">
+                    <div class="w-16 h-16 rounded-full bg-green-50 flex items-center justify-center">
+                        <i class="fas fa-heartbeat text-green-500 text-xl"></i>
+                    </div>
+                    <span class="text-xs mt-2 font-medium">Health</span>
+                </div>
+                
+                <div class="flex flex-col items-center flex-shrink-0">
+                    <div class="w-16 h-16 rounded-full bg-purple-50 flex items-center justify-center">
+                        <i class="fas fa-truck text-purple-500 text-xl"></i>
+                    </div>
+                    <span class="text-xs mt-2 font-medium">Delivery</span>
+                </div>
+                
+                <div class="flex flex-col items-center flex-shrink-0">
+                    <div class="w-16 h-16 rounded-full bg-red-50 flex items-center justify-center">
+                        <i class="fas fa-cogs text-red-500 text-xl"></i>
+                    </div>
+                    <span class="text-xs mt-2 font-medium">Repair</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="px-4 mt-6 mb-20">
+            <h2 class="text-lg font-bold text-gray-800 mb-3">Recent Activity</h2>
+            
+            <div class="bg-gray-50 rounded-xl p-3">
+                <div class="flex items-center justify-between py-2">
+                    <div class="flex items-center">
+                        <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
+                            <i class="fas fa-tools text-blue-500"></i>
+                        </div>
+                        <div class="ml-3">
+                            <p class="text-sm font-medium">Plumbing Service</p>
+                            <p class="text-xs text-gray-500">Completed · June 12</p>
+                        </div>
+                    </div>
+                    <span class="text-green-600 font-semibold">$85.00</span>
+                </div>
+                
+                <div class="flex items-center justify-between py-2">
+                    <div class="flex items-center">
+                        <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
+                            <i class="fas fa-paint-roller text-green-500"></i>
+                        </div>
+                        <div class="ml-3">
+                            <p class="text-sm font-medium">Wall Painting</p>
+                            <p class="text-xs text-gray-500">Scheduled · June 15</p>
+                        </div>
+                    </div>
+                    <span class="text-gray-800 font-semibold">$120.00</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Navigation -->
+        <div class="flex justify-around items-center py-4 bg-white bottom-nav mt-6 fixed bottom-0 w-full max-w-md">
+            <button class="flex flex-col items-center home-btn">
+                <i class="fas fa-home text-primary text-lg"></i>
+                <span class="text-xs mt-1 text-primary">Home</span>
+            </button>
+            
+            <button class="flex flex-col items-center explore-btn">
+                <i class="fas fa-compass text-gray-400 text-lg"></i>
+                <span class="text-xs mt-1 text-gray-400">Explore</span>
+            </button>
+            
+            <!-- Cart Button placed after Explore as requested -->
+            <button class="flex flex-col items-center relative open-cart">
+                <i class="fas fa-shopping-cart text-gray-400 text-lg"></i>
+                <span class="cart-badge">0</span>
+                <span class="text-xs mt-1 text-gray-400">Cart</span>
+            </button>
+            
+            <button class="flex flex-col items-center bookings-btn">
+                <i class="fas fa-calendar-alt text-gray-400 text-lg"></i>
+                <span class="text-xs mt-1 text-gray-400">Bookings</span>
+            </button>
+            
+            <button class="flex flex-col items-center open-profile">
+                <i class="fas fa-user text-gray-400 text-lg"></i>
+                <span class="text-xs mt-1 text-gray-400">Profile</span>
+            </button>
+        </div>
+
+        <!-- AI Assistant -->
+        <div class="ai-assistant">
+            <i class="fas fa-robot"></i>
+        </div>
+
+        <div class="ai-panel">
+            <div class="ai-header">
+                <h3>AI Assistant</h3>
+                <button class="close-ai-panel text-white">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="ai-messages">
+                <div class="ai-message bot">
+                    Hello! I'm your ServiceHub AI assistant. How can I help you today?
+                </div>
+            </div>
+            <div class="ai-input-container">
+                <input type="text" class="ai-input" placeholder="Type your question...">
+                <button class="ai-send-btn">
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Support Menu -->
+        <div class="support-menu">
+            <div class="support-menu-content">
+                <h2 class="text-xl font-bold mb-4">Support Options</h2>
+                
+                <div class="support-option" data-page="service-problem">
+                    <div class="support-icon bg-blue-100">
+                        <i class="fas fa-exclamation-circle text-blue-500"></i>
+                    </div>
+                    <div class="support-text">
+                        <h3>Service Problem</h3>
+                        <p>Report an issue with a service</p>
+                    </div>
+                    <i class="fas fa-chevron-right text-gray-400"></i>
+                </div>
+                
+                <div class="support-option" data-page="contact-agents">
+                    <div class="support-icon bg-green-100">
+                        <i class="fas fa-headset text-green-500"></i>
+                    </div>
+                    <div class="support-text">
+                        <h3>Contact Agents</h3>
+                        <p>Get help from our support team</p>
+                    </div>
+                    <i class="fas fa-chevron-right text-gray-400"></i>
+                </div>
+                
+                <div class="support-option" data-page="live-chat">
+                    <div class="support-icon bg-purple-100">
+                        <i class="fas fa-comment-dots text-purple-500"></i>
+                    </div>
+                    <div class="support-text">
+                        <h3>Live Chat</h3>
+                        <p>Instant messaging with our agents</p>
+                    </div>
+                    <i class="fas fa-chevron-right text-gray-400"></i>
+                </div>
+                
+                <div class="support-option" data-page="help-feedback">
+                    <div class="support-icon bg-yellow-100">
+                        <i class="fas fa-hands-helping text-yellow-500"></i>
+                    </div>
+                    <div class="support-text">
+                        <h3>Help & Feedback</h3>
+                        <p>Share your experience with us</p>
+                    </div>
+                    <i class="fas fa-chevron-right text-gray-400"></i>
+                </div>
+                
+                <button class="w-full mt-4 py-3 border border-gray-300 rounded-lg font-medium close-support-menu">
+                    Cancel
+                </button>
+            </div>
+        </div>
+
+        <!-- Cart Panel -->
+        <div class="cart-panel fixed top-0 right-0 h-full w-full max-w-md bg-white overflow-y-auto">
+            <div class="p-4 border-b border-gray-200 sticky top-0 bg-white">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-xl font-bold">Your Cart</h2>
+                    <button class="close-cart p-2 rounded-full hover:bg-gray-100">
+                        <i class="fas fa-times text-gray-600"></i>
+                    </button>
+                </div>
+                <p class="text-sm text-gray-500 mt-1">Items added to your cart</p>
+            </div>
+            
+            <div class="p-4 cart-items-container">
+                <div class="text-center py-10 text-gray-500 empty-cart-message">
+                    <i class="fas fa-shopping-cart text-4xl mb-3 opacity-30"></i>
+                    <p>Your cart is empty</p>
+                    <p class="text-sm mt-1">Add services to get started</p>
+                </div>
+            </div>
+            
+            <div class="p-4 border-t border-gray-200 sticky bottom-0 bg-white">
+                <div class="flex justify-between items-center mb-4">
+                    <p class="text-gray-600">Subtotal</p>
+                    <p class="text-lg font-bold">$0.00</p>
+                </div>
+                <button class="w-full bg-primary text-white py-3 rounded-lg font-semibold disabled:opacity-50" disabled>
+                    Proceed to Checkout
+                </button>
+            </div>
+        </div>
+
+        <!-- Location Modal -->
+        <div class="location-modal fixed inset-0">
+            <div class="location-modal-content bg-white rounded-xl w-11/12 max-w-md p-5">
+                <h2 class="text-xl font-bold mb-4">Choose your location</h2>
+                
+                <div class="mb-5">
+                    <div class="flex items-center p-3 bg-gray-100 rounded-lg mb-3">
+                        <i class="fas fa-crosshairs text-primary mr-3"></i>
+                        <div>
+                            <p class="font-medium">Use current location</p>
+                            <p class="text-xs text-gray-500">Enable location access</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center p-3 bg-gray-100 rounded-lg">
+                        <i class="fas fa-search-location text-primary mr-3"></i>
+                        <div>
+                            <p class="font-medium">Search for area</p>
+                            <p class="text-xs text-gray-500">Enter your location manually</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <h3 class="font-medium mb-2">Saved Addresses</h3>
+                <div class="mb-4">
+                    <div class="flex items-start p-3 border border-gray-200 rounded-lg mb-2">
+                        <i class="fas fa-home text-gray-500 mr-3 mt-1"></i>
+                        <div>
+                            <p class="font-medium">Home</p>
+                            <p class="text-sm text-gray-500">123 Main St, Apt 4B, City</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-start p-3 border border-gray-200 rounded-lg">
+                        <i class="fas fa-briefcase text-gray-500 mr-3 mt-1"></i>
+                        <div>
+                            <p class="font-medium">Work</p>
+                            <p class="text-sm text-gray-500">456 Business Ave, Suite 300, City</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="flex space-x-3">
+                    <button class="flex-1 py-2 border border-gray-300 rounded-lg font-medium cancel-location">
+                        Cancel
+                    </button>
+                    <button class="flex-1 py-2 bg-primary text-white rounded-lg font-medium confirm-location">
+                        Confirm
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Notifications Page -->
+        <div class="notification-page" id="notifications-page">
+            <div class="support-header">
+                <button class="close-notifications-page mr-3">
+                    <i class="fas fa-arrow-left text-gray-600"></i>
+                </button>
+                <h2 class="text-xl font-bold">Notifications</h2>
+            </div>
+            
+            <div class="notification-list">
+                <div class="notification-item unread" data-notification="1">
+                    <div class="flex items-start">
+                        <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center mr-3">
+                            <i class="fas fa-tags text-blue-500"></i>
+                        </div>
+                        <div class="flex-1">
+                            <h3 class="font-semibold">Special Offer</h3>
+                            <p class="text-sm text-gray-600">Get 20% off on your next service booking</p>
+                            <p class="notification-time">10 minutes ago</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="notification-item" data-notification="2">
+                    <div class="flex items-start">
+                        <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center mr-3">
+                            <i class="fas fa-calendar-check text-green-500"></i>
+                        </div>
+                        <div class="flex-1">
+                            <h3 class="font-semibold">Appointment Reminder</h3>
+                            <p class="text-sm text-gray-600">Your plumbing service is scheduled for tomorrow at 10:00 AM</p>
+                            <p class="notification-time">2 hours ago</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="notification-item" data-notification="3">
+                    <div class="flex items-start">
+                        <div class="w-10 h-10 bg-purple-100 rounded-full flex items-center justify-center mr-3">
+                            <i class="fas fa-star text-purple-500"></i>
+                        </div>
+                        <div class="flex-1">
+                            <h3 class="font-semibold">Service Completed</h3>
+                            <p class="text-sm text-gray-600">Your painting service has been completed. Please rate your experience</p>
+                            <p class="notification-time">1 day ago</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="notification-item" data-notification="4">
+                    <div class="flex items-start">
+                        <div class="w-10 h-10 bg-yellow-100 rounded-full flex items-center justify-center mr-3">
+                            <i class="fas fa-exclamation-circle text-yellow-500"></i>
+                        </div>
+                        <div class="flex-1">
+                            <h3 class="font-semibold">Service Update</h3>
+                            <p class="text-sm text-gray-600">Your IT support request has been assigned to a specialist</p>
+                            <p class="notification-time">2 days ago</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="notification-detail" id="notification-detail" style="display: none;">
+                <div class="bg-blue-100 p-4 rounded-lg mb-4">
+                    <i class="fas fa-tags text-blue-500 text-2xl mb-2"></i>
+                    <h2 class="text-xl font-bold" id="detail-title">Special Offer</h2>
+                    <p class="text-sm text-gray-600" id="detail-time">10 minutes ago</p>
+                </div>
+                
+                <div class="mb-4">
+                    <h3 class="font-semibold mb-2">Notification Details</h3>
+                    <p id="detail-content">Get 20% off on your next service booking. Use code SAVE20 at checkout. This offer is valid for the next 7 days.</p>
+                </div>
+                
+                <button class="w-full bg-primary text-white py-3 rounded-lg font-semibold mb-4">
+                    Claim Offer
+                </button>
+                
+                <button class="w-full py-3 border border-gray-300 rounded-lg font-medium back-to-notifications">
+                    Back to Notifications
+                </button>
+            </div>
+        </div>
+
+        <!-- Service Problem Page -->
+        <div class="support-page" id="service-problem-page">
+            <div class="support-header">
+                <button class="close-support-page mr-3">
+                    <i class="fas fa-arrow-left text-gray-600"></i>
+                </button>
+                <h2 class="text-xl font-bold">Service Problem</h2>
+            </div>
+            <div class="support-content">
+                <p class="text-gray-600 mb-4">Describe the issue you're experiencing with our service</p>
+                
+                <div class="problem-input-container">
+                    <textarea class="problem-input" placeholder="Please describe the problem in detail..."></textarea>
+                    <button class="send-problem-btn">
+                        <i class="fas fa-paper-plane"></i> Send
+                    </button>
+                </div>
+                
+                <div class="flex justify-between items-center mt-4">
+                    <p class="text-sm text-gray-600">Add images (optional)</p>
+                    <button class="px-3 py-1 bg-gray-100 rounded-full text-xs">
+                        <i class="fas fa-paperclip mr-1"></i> Attach
+                    </button>
+                </div>
+                
+                <div class="image-gallery mt-2">
+                    <img src="https://placehold.co/100x100/3b82f6/white?text=Plumbing" class="gallery-image" alt="Plumbing issue">
+                    <img src="https://placehold.co/100x100/10b981/white?text=Electrical" class="gallery-image" alt="Electrical issue">
+                    <img src="https://placehold.co/100x100/ef4444/white?text=Cleaning" class="gallery-image" alt="Cleaning issue">
+                    <img src="https://placehold.co/100x100/f59e0b/white?text=Painting" class="gallery-image" alt="Painting issue">
+                    <img src="https://placehold.co/100x100/8b5cf6/white?text=IT" class="gallery-image" alt="IT issue">
+                    <img src="https://placehold.co/100x100/ec4899/white?text=Other" class="gallery-image" alt="Other issue">
+                </div>
+            </div>
+        </div>
+
+        <!-- Contact Agents Page -->
+        <div class="support-page" id="contact-agents-page">
+            <div class="support-header">
+                <button class="close-support-page mr-3">
+                    <i class="fas fa-arrow-left text-gray-600"></i>
+                </button>
+                <h2 class="text-xl font-bold">Contact Agents</h2>
+            </div>
+            <div class="support-content">
+                <p class="text-gray-600 mb-4">Get in touch with our support agents</p>
+                
+                <div class="agent-card agent-available">
+                    <img src="https://placehold.co/60x60/3b82f6/white?text=J" class="agent-image" alt="John Agent">
+                    <div class="flex-1">
+                        <h3 class="font-semibold">John Doe</h3>
+                        <p class="text-xs text-gray-500 mb-1">Home Services Specialist</p>
+                        <p class="status-available">Available</p>
+                    </div>
+                    <button class="call-btn">
+                        <i class="fas fa-phone"></i> Call
+                    </button>
+                </div>
+                
+                <div class="agent-card agent-available">
+                    <img src="https://placehold.co/60x60/10b981/white?text=S" class="agent-image" alt="Sarah Agent">
+                    <div class="flex-1">
+                        <h3 class="font-semibold">Sarah Johnson</h3>
+                        <p class="text-xs text-gray-500 mb-1">IT Support Specialist</p>
+                        <p class="status-available">Available</p>
+                    </div>
+                    <button class="call-btn">
+                        <i class="fas fa-phone"></i> Call
+                    </button>
+                </div>
+                
+                <div class="agent-card agent-unavailable">
+                    <img src="https://placehold.co/60x60/8b5cf6/white?text=M" class="agent-image" alt="Mike Agent">
+                    <div class="flex-1">
+                        <h3 class="font-semibold">Mike Wilson</h3>
+                        <p class="text-xs text-gray-500 mb-1">Business Services Expert</p>
+                        <p class="status-unavailable">Unavailable</p>
+                    </div>
+                    <button class="call-btn" disabled>
+                        <i class="fas fa-phone"></i> Call
+                    </button>
+                </div>
+                
+                <div class="agent-card agent-available">
+                    <img src="https://placehold.co/60x60/8b5cf6/white?text=M" class="agent-image" alt="Mike Agent">                <div class="flex-1">
+                    <h3 class="font-semibold">Emma Thompson</h3>
+                    <p class="text-xs text-gray-500 mb-1">Cleaning Services Specialist</p>
+                    <p class="status-available">Available</p>
+                </div>
+                <button class="call-btn">
+                    <i class="fas fa-phone"></i> Call
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Live Chat Page -->
+    <div class="support-page" id="live-chat-page">
+        <div class="support-header">
+            <button class="close-support-page mr-3">
+                <i class="fas fa-arrow-left text-gray-600"></i>
+            </button>
+            <div>
+                <h2 class="text-xl font-bold">Live Chat</h2>
+                <p class="text-xs text-gray-500">Connected to support agent</p>
+            </div>
+        </div>
+        <div class="support-content">
+            <div class="chat-container">
+                <div class="chat-messages">
+                    <div class="message message-incoming">
+                        <p>Hello! How can I help you today?</p>
+                        <span class="message-time">10:30 AM</span>
+                    </div>
+                    
+                    <div class="message message-outgoing">
+                        <p>Hi, I'm having an issue with my plumbing service</p>
+                        <span class="message-time">10:32 AM</span>
+                    </div>
+                    
+                    <div class="message message-incoming">
+                        <p>I'm sorry to hear that. Could you describe the issue?</p>
+                        <span class="message-time">10:33 AM</span>
+                    </div>
+                </div>
+                
+                <div class="chat-input-container">
+                    <input type="text" class="chat-input" placeholder="Type your message...">
+                    <button class="send-chat-btn">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Help & Feedback Page -->
+    <div class="support-page" id="help-feedback-page">
+        <div class="support-header">
+            <button class="close-support-page mr-3">
+                <i class="fas fa-arrow-left text-gray-600"></i>
+            </button>
+            <h2 class="text-xl font-bold">Help & Feedback</h2>
+        </div>
+        <div class="support-content">
+            <p class="text-gray-600 mb-4">We'd love to hear your feedback about our service</p>
+            
+            <div class="mb-4">
+                <label class="block text-sm font-medium text-gray-700 mb-1">How would you rate our service?</label>
+                <div class="rating-stars">
+                    <span class="star" data-rating="1">★</span>
+                    <span class="star" data-rating="2">★</span>
+                    <span class="star" data-rating="3">★</span>
+                    <span class="star" data-rating="4">★</span>
+                    <span class="star" data-rating="5">★</span>
+                </div>
+            </div>
+            
+            <div class="mb-4">
+                <label class="block text-sm font-medium text-gray-700 mb-1">Your feedback</label>
+                <textarea class="feedback-input" placeholder="Please share your experience..."></textarea>
+                <button class="send-btn">
+                    <i class="fas fa-paper-plane mr-1"></i> Send Feedback
+                </button>
+            </div>
+            
+            <div class="mb-4">
+                <label class="block text-sm font-medium text-gray-700 mb-1">What can we improve?</label>
+                <textarea class="feedback-input" placeholder="What could we do better?"></textarea>
+                <button class="send-btn">
+                    <i class="fas fa-paper-plane mr-1"></i> Send Suggestions
+                </button>
+            </div>
+            
+            <div class="mt-6">
+                <h3 class="font-semibold 
+
+        

@@ -1,0 +1,10 @@
+#include<iostream>
+using namespace std;
+//this is the starting point of execution
+
+int main(){
+    cout<<"ISHAN MAJI";
+     return 0;
+    
+}
+//boiler plate code

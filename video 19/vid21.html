@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>document</title>
+    <style>
+        /* CSS specificity example */
+        /* Specificity: 1 */
+       
+        h1{
+            color: blue;
+        }
+        * CSS specificity example */
+        /* Specificity: 10*/
+       
+        .yellow {
+            color: yellow;
+        }
+        /* Specificity: 10*/
+        .cred{
+            color: red;
+        }
+        /* Specificity: 10*/
+        .cpurple {
+            color: purple;
+        }
+        /* Specificity: 10*/
+        [data-x=a] {
+             background-color: green;
+        }
+        /*the specificity of this selector is 1+10+10+10+10=41*/
+        a.ishanclass.rohan-class[href] :hover{
+            color: red;
+        }
+    </style>
+</head>
+<body>
+    <div>
+        <h1 class="yellow cred purple">CSS specificity</h1>
+    </div>
+</body>
+</html>
